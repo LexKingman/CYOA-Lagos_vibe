@@ -1,0 +1,28 @@
+{
+  "name": "lantern-cyoa",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/dev.mjs",
+    "build": "npm run lint:story && node scripts/build-story.mjs && tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "test": "node --test src/engine/reducer.test.ts",
+    "lint:story": "node scripts/lint-story.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource/source-serif-4": "^5.2.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2",
+    "vite-plugin-pwa": "^1.1.0"
+  }
+}

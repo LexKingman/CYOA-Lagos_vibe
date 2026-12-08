@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+
+  /* Paper-tone light */
+  --paper: #f4efe4;
+  --paper-raised: #faf6ec;
+  --ink: #211d18;
+  --ink-soft: #55503f;
+  --ink-faint: #736b58;
+  --rule: #d9d0bd;
+  --rule-strong: #b9ae95;
+
+  /* Act accents, low saturation */
+  --act-1: #7a5b2e; /* lamp brass */
+  --act-2: #4d5f3f; /* market green */
+  --act-3: #3f4c5c; /* river slate */
+  --accent: var(--act-1);
+  --accent-ink: #fffdf7;
+
+  --danger: #8c3b2a;
+
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.1rem;
+  --step-4: 2.9rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --measure: 65ch;
+  --shadow-page: 0 1px 2px rgba(33, 29, 24, 0.06);
+}
+
+:root[data-theme="dark"] {
+  --paper: #14120f;
+  --paper-raised: #1d1a16;
+  --ink: #e8e1d3;
+  --ink-soft: #b3aa98;
+  --ink-faint: #8a8271;
+  --rule: #322d26;
+  --rule-strong: #4a4236;
+  --act-1: #c9a06a;
+  --act-2: #93a97e;
+  --act-3: #93a7c2;
+  --accent-ink: #16130f;
+  --danger: #d98a74;
+  --shadow-page: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14120f;
+    --paper-raised: #1d1a16;
+    --ink: #e8e1d3;
+    --ink-soft: #b3aa98;
+    --ink-faint: #8a8271;
+    --rule: #322d26;
+    --rule-strong: #4a4236;
+    --act-1: #c9a06a;
+    --act-2: #93a97e;
+    --act-3: #93a7c2;
+    --accent-ink: #16130f;
+    --danger: #d98a74;
+    --shadow-page: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Act palette: each act shifts the single accent, nothing else. */
+:root[data-act="act-1"] {
+  --accent: var(--act-1);
+}
+:root[data-act="act-2"] {
+  --accent: var(--act-2);
+}
+:root[data-act="act-3"] {
+  --accent: var(--act-3);
+}

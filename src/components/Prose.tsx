@@ -1,0 +1,74 @@
+import { useEffect, useRef } from "react";
+import type { StoryNode, Choice } from "../engine/types";
+
+export function Paragraphs({ text, dropCap }: { text: string; dropCap: boolean }) {
+  const paras = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return (
+    <>
+      {paras.map((p, i) => (
+        <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
+          {p}
+        </p>
+      ))}
+    </>
+  );
+}
+
+interface ChoiceListProps {
+  choices: Choice[];
+  onChoose: (target: string) => void;
+  busy: boolean;
+}
+
+export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
+  const ref = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Never take a choice while a dialog (saves, market, settings) is open.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1 || n > choices.length) return;
+      e.preventDefault();
+      onChoose(choices[n - 1].target);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [choices, onChoose]);
+
+  return (
+    <ul className="choices" ref={ref} aria-label="Choices">
+      {choices.map((c, i) => (
+        <li key={c.id ?? `${c.target}-${i}`}>
+          <button
+            type="button"
+            className="choice-card"
+            onClick={() => onChoose(c.target)}
+            disabled={busy}
+          >
+            <span className="choice-key" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span className="choice-label">{c.label}</span>
+            <svg className="choice-arrow" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SceneHeading({ node, actTitle }: { node: StoryNode; actTitle: string }) {
+  return (
+    <header className="scene-head">
+      <p className="kicker">{actTitle}</p>
+      <h1 className="scene-title" tabIndex={-1} data-scene-title>
+        {node.title}
+      </h1>
+    </header>
+  );
+}

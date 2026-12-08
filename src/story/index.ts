@@ -1,0 +1,41 @@
+import meta from "./meta.json";
+import type { Story, StoryNode } from "../engine/types";
+
+/**
+ * Every act is free, so the whole story ships as static JSON and is precached by
+ * the service worker for full offline play. No story text is paid any more.
+ */
+export const storyMeta = meta as Story;
+
+const nodeMap = new Map<string, StoryNode>();
+let booted = false;
+
+export async function bootStory(): Promise<void> {
+  if (booted) return;
+  const acts = await Promise.all(
+    storyMeta.acts.map(async (act) => {
+      const res = await fetch(`/story/${act.id}.json`, { cache: "no-cache" });
+      if (!res.ok) throw new Error(`Story failed to load (${res.status})`);
+      return (await res.json()) as { nodes: StoryNode[] };
+    })
+  );
+  for (const act of acts) for (const node of act.nodes) nodeMap.set(node.id, node);
+  booted = true;
+}
+
+export function getNode(id: string): StoryNode | undefined {
+  return nodeMap.get(id);
+}
+
+export function actTitle(actId: string | undefined): string {
+  return storyMeta.acts.find((a) => a.id === actId)?.title ?? "Kesh";
+}
+
+export function entryForAct(actId: string): string | undefined {
+  return storyMeta.acts.find((a) => a.id === actId)?.entry;
+}
+
+/** All acts are bundled, so a saved node resolves locally once bootStory has run. */
+export async function ensureActForNode(nodeId: string): Promise<boolean> {
+  return nodeMap.has(nodeId);
+}

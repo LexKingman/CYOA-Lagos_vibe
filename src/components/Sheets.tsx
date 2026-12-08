@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from "react";
+import type { Catalog, Entitlements } from "../lib/api";
+
+export function Sheet({
+  title,
+  onClose,
+  children
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !ref.current) return;
+      const focusables = ref.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="sheet-scrim" onClick={onClose}>
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sheet-title"
+        ref={ref}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sheet-head">
+          <h2 id="sheet-title">{title}</h2>
+          <button type="button" className="icon-btn" onClick={onClose} ref={closeRef} aria-label="Close">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function StoreSheet({
+  catalog,
+  entitlements,
+  onBuy,
+  onRestore,
+  onStubRef,
+  onClose,
+  busy,
+  error
+}: {
+  catalog: Catalog | null;
+  entitlements: Entitlements | null;
+  onBuy: (skuId: string, email: string, consent: boolean) => void;
+  onRestore: (code: string) => void;
+  onStubRef: (ref: string) => void;
+  onClose: () => void;
+  busy: string | null;
+  error: string | null;
+}) {
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [code, setCode] = useState("");
+  const params = new URLSearchParams(window.location.search);
+  const stubRef = params.get("checkout") === "stub" ? params.get("ref") : null;
+  const owns = entitlements?.privileges ?? false;
+
+  return (
+    <Sheet title="Support the writer" onClose={onClose}>
+      <p className="store-intro">
+        Every chapter is free to read. Tips go to the writer. Full privileges add unlimited rewinds,
+        the hint bulb, the chapter bar, and theme control.
+      </p>
+
+      {stubRef && (
+        <div className="stub-box">
+          <p>
+            <strong>Stub checkout.</strong> No money has moved. Confirm the test payment to see the
+            purchase arrive from the server.
+          </p>
+          <button type="button" className="btn btn--primary" onClick={() => onStubRef(stubRef)} disabled={busy !== null}>
+            Complete test payment
+          </button>
+        </div>
+      )}
+
+      {error && <p className="form-error" role="alert">{error}</p>}
+
+      {owns ? (
+        <div className="owned-note">
+          <p>
+            <strong>You have full privileges.</strong> Thank you. Keep the code below to restore this
+            on another device.
+          </p>
+          {entitlements?.restoreCodes.map((c) => (
+            <code key={c} className="restore-code">{c}</code>
+          ))}
+        </div>
+      ) : (
+        <div className="checkout-fields">
+          <label htmlFor="buyer-email">
+            Email <span className="quiet">optional, for restoring your purchase</span>
+          </label>
+          <input
+            id="buyer-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
+          <label className="consent-row">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              disabled={!email.trim()}
+            />
+            <span>
+              You may store this email to restore my purchase and contact me about it. It is not
+              used for marketing and you can ask for it to be deleted at any time.
+            </span>
+          </label>
+          {email.trim() && !consent && (
+            <p className="form-hint">Tick the box, or leave the email empty. Both are fine.</p>
+          )}
+        </div>
+      )}
+
+      {!catalog ? (
+        <p className="empty-note">Loading the catalog…</p>
+      ) : (
+        <ul className="sku-list">
+          {catalog.skus.map((sku) => {
+            const owned = sku.kind === "patron" && owns;
+            return (
+              <li key={sku.id} className={sku.kind === "tip" ? "sku sku--tip" : "sku"}>
+                <div className="sku-info">
+                  <h3>{sku.name}</h3>
+                  <p>{sku.blurb}</p>
+                </div>
+                <div className="sku-buy">
+                  <span className="price">${(sku.amount / 100).toFixed(2)}</span>
+                  <button
+                    type="button"
+                    className={sku.kind === "tip" ? "btn btn--quiet" : "btn btn--primary"}
+                    onClick={() => onBuy(sku.id, email.trim(), consent)}
+                    disabled={busy !== null || owned}
+                  >
+                    {owned ? "Active" : busy === sku.id ? "Opening…" : sku.kind === "tip" ? "Tip" : "Unlock"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <form
+        className="restore-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onRestore(code.trim());
+        }}
+      >
+        <label htmlFor="restore-code">Restore a purchase</label>
+        <div className="save-form-row">
+          <input
+            id="restore-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="ABCDE-23456"
+            maxLength={11}
+            autoComplete="off"
+          />
+          <button type="submit" className="btn" disabled={busy !== null || code.length < 11}>
+            Restore
+          </button>
+        </div>
+      </form>
+
+      <p className="fineprint">
+        Payments are created on the server and confirmed by webhook. This build uses the stub
+        provider; Bachs keys are not present.
+      </p>
+    </Sheet>
+  );
+}
+
+export function SettingsSheet({
+  theme,
+  reduceMotion,
+  privileges,
+  onTheme,
+  onReduceMotion,
+  onClose
+}: {
+  theme: "light" | "dark" | "system";
+  reduceMotion: boolean;
+  privileges: boolean;
+  onTheme: (t: "light" | "dark" | "system") => void;
+  onReduceMotion: (v: boolean) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title="Reading settings" onClose={onClose}>
+      <fieldset className="setting-group">
+        <legend>Appearance</legend>
+        <div className={privileges ? "seg" : "seg seg--locked"} role="group" aria-label="Theme">
+          {(["light", "dark", "system"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={theme === t}
+              className="seg-btn"
+              disabled={!privileges}
+              onClick={() => onTheme(t)}
+            >
+              {t[0].toUpperCase() + t.slice(1)}
+            </button>
+          ))}
+        </div>
+        {!privileges && (
+          <p className="lock-note">Theme control comes with full privileges. The page still follows your device.</p>
+        )}
+      </fieldset>
+      <label className="toggle-row">
+        <span>
+          Reduce motion
+          <small>Turn off prose transitions even if your device does not ask.</small>
+        </span>
+        <input type="checkbox" checked={reduceMotion} onChange={(e) => onReduceMotion(e.target.checked)} />
+      </label>
+      <p className="fineprint">Text size follows your browser and system settings.</p>
+    </Sheet>
+  );
+}
