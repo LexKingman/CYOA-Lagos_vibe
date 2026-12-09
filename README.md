@@ -37,6 +37,12 @@ npm run lint:story # story checks on their own
 
 ## Editing the story
 
+The current text was imported from the author's manuscript PDF with
+`node scripts/import-manuscript.mjs`. Drop a revised PDF into `uploads/` and run that again to
+replace `public/story/act-1.json`. It prints anything it could not place (dangling links,
+unreachable pages, nodes with no prose) instead of guessing. Re-importing overwrites the act
+file, so make prose fixes in the manuscript, not only in the JSON.
+
 Each file in `public/story/` looks like this:
 
 ```json

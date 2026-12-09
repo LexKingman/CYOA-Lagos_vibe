@@ -56,7 +56,10 @@ export interface Story {
   start: string;
   /** Ordered acts; each node's `act` must match one of these ids. */
   acts: Act[];
-  nodes: StoryNode[];
+  /** Nodes live in the per-act JSON files; this is the optional combined form. */
+  nodes?: StoryNode[];
+  /** Nodes that wait on pages the author has not delivered yet. */
+  awaitingPages?: string[];
 }
 
 /** Serializable game state. This is the whole save file. */

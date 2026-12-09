@@ -5,7 +5,7 @@ import type { Story, StoryNode } from "../engine/types";
  * Every act is free, so the whole story ships as static JSON and is precached by
  * the service worker for full offline play. No story text is paid any more.
  */
-export const storyMeta = meta as Story;
+export const storyMeta = meta as unknown as Story;
 
 const nodeMap = new Map<string, StoryNode>();
 let booted = false;

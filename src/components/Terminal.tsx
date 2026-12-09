@@ -1,4 +1,5 @@
 import type { StoryNode } from "../engine/types";
+import { storyMeta } from "../story";
 
 export function Terminal({
   node,
@@ -35,7 +36,9 @@ export function Terminal({
             </p>
           ))}
         </div>
-        <p className="terminal-meta">{actTitle} · The Lantern at Kesh</p>
+        <p className="terminal-meta">
+          {actTitle} · {storyMeta.title}
+        </p>
 
         <div className="terminal-actions">
           {canRewind ? (

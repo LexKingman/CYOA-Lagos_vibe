@@ -1,0 +1,107 @@
+[
+  {
+    "id": "fastest-fingers",
+    "name": "FASTEST FINGERS",
+    "node": "page-21"
+  },
+  {
+    "id": "curiosity-killed-the-cat",
+    "name": "CURIOSITY KILLED THE CAT",
+    "node": "page-25"
+  },
+  {
+    "id": "burner-account",
+    "name": "BURNER ACCOUNT",
+    "node": "page-35"
+  },
+  {
+    "id": "cultural-explorer",
+    "name": "CULTURAL EXPLORER",
+    "node": "page-36"
+  },
+  {
+    "id": "the-return-ticket",
+    "name": "THE RETURN TICKET",
+    "node": "page-51"
+  },
+  {
+    "id": "the-kingmaker",
+    "name": "THE KINGMAKER",
+    "node": "page-70"
+  },
+  {
+    "id": "the-anarchist",
+    "name": "THE ANARCHIST",
+    "node": "page-87"
+  },
+  {
+    "id": "the-ultimate-survivor",
+    "name": "THE ULTIMATE SURVIVOR",
+    "node": "page-95"
+  },
+  {
+    "id": "no-way-back",
+    "name": "No Way Back",
+    "node": "page-124"
+  },
+  {
+    "id": "cat-and-mouse",
+    "name": "CAT AND MOUSE",
+    "node": "page-134"
+  },
+  {
+    "id": "a-hair-s-breadth",
+    "name": "A HAIR’S BREADTH",
+    "node": "page-144"
+  },
+  {
+    "id": "the-machiavellian",
+    "name": "THE MACHIAVELLIAN",
+    "node": "page-168"
+  },
+  {
+    "id": "the-glitch",
+    "name": "THE GLITCH",
+    "node": "page-175"
+  },
+  {
+    "id": "usefool-hero",
+    "name": "USEFOOL HERO",
+    "node": "page-189"
+  },
+  {
+    "id": "edge-of-the-blade",
+    "name": "EDGE OF THE BLADE",
+    "node": "page-217"
+  },
+  {
+    "id": "stubborn-to-the-bone",
+    "name": "STUBBORN TO THE BONE",
+    "node": "page-227"
+  },
+  {
+    "id": "brutal-honesty",
+    "name": "Brutal Honesty",
+    "node": "page-246"
+  },
+  {
+    "id": "brain-left-in-the-drafts",
+    "name": "Brain Left in the Drafts",
+    "node": "page-287"
+  },
+  {
+    "id": "into-the-muck",
+    "name": "INTO THE MUCK",
+    "node": "page-291"
+  },
+  {
+    "id": "international-enforcer",
+    "name": "International Enforcer",
+    "node": "page-323"
+  },
+  {
+    "id": "local-enforcer",
+    "name": "Local Enforcer",
+    "node": "page-344"
+  }
+]

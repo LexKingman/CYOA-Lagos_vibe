@@ -10,9 +10,9 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "The Lantern at Kesh",
-        short_name: "Lantern",
-        description: "A choose-your-own-adventure novel. Placeholder sample chapter.",
+        name: "Lagos",
+        short_name: "Lagos",
+        description: "A choose-your-own-adventure novel set in Lagos.",
         start_url: "/",
         scope: "/",
         display: "standalone",

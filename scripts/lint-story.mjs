@@ -123,8 +123,15 @@ if (nodes.has(meta.start)) {
     }
   }
 }
+// Nodes the author still owes pages for are listed in meta.json rather than hidden.
+const awaiting = new Set(meta.awaitingPages ?? []);
 for (const id of nodes.keys()) {
-  if (!reachable.has(id)) fail(`node "${id}" is unreachable from the start node`);
+  if (reachable.has(id)) continue;
+  if (awaiting.has(id)) {
+    warnings.push(`node "${id}" is unreachable until the remaining manuscript pages arrive`);
+    continue;
+  }
+  fail(`node "${id}" is unreachable from the start node`);
 }
 
 // Every act should be entered at least once.

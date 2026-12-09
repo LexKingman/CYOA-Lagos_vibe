@@ -21,6 +21,7 @@ import { UpdatePrompt, IosHint } from "./components/Pwa";
 type SheetKind = "store" | "settings" | null;
 
 const ctx = { getNode, start: storyMeta.start };
+const BOOK_TITLE = storyMeta.title;
 
 function recordFor(state: GameState): SaveRecord {
   const node = getNode(state.nodeId);
@@ -294,7 +295,7 @@ export default function App() {
     return (
       <div className="title-screen">
         <div className="title-inner">
-          <p className="kicker">The Lantern at Kesh</p>
+          <p className="kicker">{BOOK_TITLE}</p>
           <h1 className="title-display">The story did not load</h1>
           <p className="title-deck">
             The text could not be read. Check your connection, then reload. Once it has loaded here,
@@ -312,7 +313,7 @@ export default function App() {
     return (
       <div className="title-screen">
         <div className="title-inner" aria-busy="true">
-          <p className="kicker">The Lantern at Kesh</p>
+          <p className="kicker">{BOOK_TITLE}</p>
           <div className="skeleton skeleton-title" />
           <div className="skeleton skeleton-line" />
           <div className="skeleton skeleton-line skeleton-line--short" />
@@ -326,7 +327,7 @@ export default function App() {
       <div className="title-screen">
         <div className="title-inner">
           <p className="kicker">A choose-your-own-adventure novel</p>
-          <h1 className="title-display">The Lantern at Kesh</h1>
+          <h1 className="title-display">{BOOK_TITLE}</h1>
           <p className="title-deck">
             One night a year, the town of Kesh gives its light to the market, and someone has to
             carry it down to the water. This is the night you arrive.
@@ -370,7 +371,7 @@ export default function App() {
           </svg>
           <span className="btn-label">Back</span>
         </button>
-        <span className="wordmark">The Lantern at Kesh</span>
+        <span className="wordmark">{BOOK_TITLE}</span>
         {node && !terminal && (
           <HintBulb
             privileges={privileges}

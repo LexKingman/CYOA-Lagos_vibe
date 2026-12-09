@@ -1,12 +1,23 @@
 {
   "formatVersion": 1,
   "id": "lantern-at-kesh",
-  "title": "The Lantern at Kesh",
-  "author": "Placeholder text",
-  "start": "road-arrive",
+  "title": "Lagos",
+  "author": "Author name",
+  "start": "page-1",
   "acts": [
-    { "id": "act-1", "title": "The Road In", "entry": "road-arrive" },
-    { "id": "act-2", "title": "The Lamplit Market", "entry": "act2-open" },
-    { "id": "act-3", "title": "The Long Dark", "entry": "act3-open" }
+    { "id": "act-1", "title": "Lagos", "entry": "page-1" }
+  ],
+  "awaitingPages": [
+    "page-10",
+    "page-36",
+    "page-134",
+    "page-141",
+    "page-167",
+    "page-213",
+    "page-283",
+    "page-323",
+    "page-330",
+    "page-338",
+    "page-344"
   ]
 }
