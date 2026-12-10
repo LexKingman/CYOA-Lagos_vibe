@@ -24,6 +24,7 @@ npm run lint:story # story checks on their own
 | Path | What it is |
 | --- | --- |
 | `public/story/act-*.json` | The manuscript, one file per chapter. This is what you edit. |
+| `public/icons/` | App icon artwork used by the browser and PWA install manifest. |
 | `public/story/story.json` | Built from the act files on every build. Do not edit by hand. |
 | `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |
 | `src/story/meta.json` | Title, author, chapter order, and each chapter's entry scene. |
@@ -213,6 +214,7 @@ Do not mark a task complete merely because code was committed; record whether it
 - [x] Support a distinct epilogue presentation and explicit terminal-page links.
 - [x] Preserve Page 291 as a GAME OVER page.
 - [x] Extend story linting to validate special continuation and terminal-link targets and include them in reachability checks.
+- [x] Replace the lantern placeholder app icon with stealth-themed interactive-fiction SVG branding and update browser/PWA icon references. Implementation present; production build and device rendering still need verification.
 
 ### Outstanding: story and manuscript
 
