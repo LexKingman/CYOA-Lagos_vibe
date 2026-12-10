@@ -1479,7 +1479,7 @@
       "act": "act-1",
       "title": "THE ASHES",
       "text": "Three days later. The Agency has been dismantled. The Director is in a high-security cell, awaiting a Senate hearing. In Lagos, Chief Danfuga’s estate is being swarmed by the military; he didn't even make it to the airport before his own guards turned on him.\n\nIn a small village outside of Lagos, a young man named Ayo sits in an internet café. He opens a news site. The lead story is about the \"Lagos Leaks.\" There is no mention of a Maryland operative named Toby. There is no body to bury. And there never will be.",
-      "kind": "gameover",
+      "kind": "ending",
       "epitaph": "Dead end.",
       "presentation": "epilogue"
     },
