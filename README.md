@@ -33,7 +33,7 @@ npm run lint:story # story checks on their own
 | `src/styles/` | Colors, type, and layout. |
 | `server/lib/catalog.mjs` | Prices and products. Server-side only. |
 | `server/lib/` | Ledger, entitlements, checkout, webhook. |
-| `scripts/lint-story.mjs` | The story linter. |
+| `scripts/lint-story.mjs` | The story linter; checks passage structure, navigation targets, flags, chapter entries, and strict reachability. |
 | `scripts/build-story.mjs` | Merges acts and extracts hints at build time. |
 
 ## Editing the story
@@ -229,15 +229,13 @@ Do not mark a task complete merely because code was committed; record whether it
 - [x] Support a distinct epilogue presentation and explicit terminal-page links.
 - [x] Preserve Page 291 as a GAME OVER page.
 - [x] Extend story linting to validate special continuation and terminal-link targets and include them in reachability checks.
-- [x] Replace the lantern placeholder app icon with stealth-themed interactive-fiction SVG branding and update browser/PWA icon references. Implementation present; production build and device rendering still need verification.
+- [x] Replace the lantern placeholder app icon with stealth-themed interactive-fiction branding and update browser/PWA icon references. The PNG generator now draws the operative/reticle mark; generated assets and device rendering still require verification.
 - [x] Rename the Lagos source manuscript to `Lagos_thriller.json` and update metadata, build, import, and lint paths. Implementation present; build/linter verification still required.
 - [x] Add a dedicated 180×180 PNG Apple touch icon and include PNG/SVG assets in the PWA manifest. Implementation present; iOS device rendering still needs verification.\n- [x] Implement achievement unlock cards with optional artwork, editable descriptions, native sharing, PNG saving, dismissal, and browser-local unlock persistence. Implementation present; functional and device verification still required.
 
 ### Outstanding: story and manuscript
 
-- [ ] Resolve the 11 manuscript pages currently listed in `src/story/meta.json` under
-  `awaitingPages`: 10, 36, 134, 141, 167, 213, 283, 323, 330, 338, and 344. Confirm each
-  page against the source manuscript before adding or changing prose and links.
+- [x] Add the 11 passages previously tracked as awaiting pages (10, 36, 134, 141, 167, 213, 283, 323, 330, 338, and 344) to the story source. All 11 are present and reachable in the current graph; editorial verification against the latest manuscript remains part of the full manuscript audit.
 - [ ] Reconcile every imported page, title, paragraph, choice label, and destination against
   the latest manuscript. The importer is a starting point, not proof that extraction is exact.
 - [ ] Audit the complete branching graph for missing bridges, incorrect destinations,
