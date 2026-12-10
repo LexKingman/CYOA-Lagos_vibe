@@ -2303,7 +2303,7 @@
       "act": "act-1",
       "title": "THE PIG STY",
       "text": "Your head throbs like a split drum as consciousness drags you back out of the dark. Cold air hits bare skin—you’re completely naked, wrists and ankles bound tight with rough rope, suspended a few feet above the churned filth of the pig sty. Below you, massive hogs grunt, snort, and push against one another, heavy snouts lifting toward the heat hanging off your body.\n\nDr. Wale stands just outside the enclosure, arms folded loosely, watching you come around with a thin, cold satisfaction that strips away every trace of his earlier hospitality.\n\n\"You should have faced your business and completed the mission,\" Wale says, his voice flat and unhurried over the wet grunting of the animals. \"Poking around where you don't belong. Asking questions you weren't cleared to ask. It's too late now.\"\n\nHe steps to the edge of the sty, holds up a heavy blade, and slices clean through the rope holding you up.\n\nYou drop hard into the slop. Thick mud and dung slap against your ribs and face as the hogs surge in immediately, jaws snapping, heavy bodies slamming into you while you’re still alive. Pain tears through you—sharp, overwhelming, blinding—every breath choked with filth and screams as you thrash against teeth and brute weight.\n\nThrough the blur of agony and blood, just inches from your face in the churned mud, metal catches a sliver of light—half of Chidi’s silver handchain, half-buried in the muck.",
-      "kind": "ending",
+      "kind": "gameover",
       "achievement": "into-the-muck"
     },
     {
