@@ -196,6 +196,83 @@ timestamp and policy version are recorded with it.
 
 The ledger is append-only and hash-chained. Do not edit `data/ledger.jsonl` by hand.
 
+## Project completion tracker
+
+This section is the working requirements list for completing the project. Update it on every
+push to `review/codex-work`: compare the branch against this list, check off only work that
+is implemented and verified, add newly discovered requirements, and remove completed items
+from the outstanding list. Keep this README consistent with the actual code and story data.
+Do not mark a task complete merely because code was committed; record whether it was tested.
+
+### Completed in the current branch (implementation present; verification still required)
+
+- [x] Import the Lagos manuscript into editable, numbered story nodes.
+- [x] Add page-level image, video, and sentence/paragraph-anchored audio support.
+- [x] Add a dedicated fourth-wall presentation for Page 10, positioned between Page 9 and Page 53.
+- [x] Add a direct Continue control from Page 166 to Page 167.
+- [x] Support a distinct epilogue presentation and explicit terminal-page links.
+- [x] Preserve Page 291 as a GAME OVER page.
+- [x] Extend story linting to validate special continuation and terminal-link targets and include them in reachability checks.
+
+### Outstanding: story and manuscript
+
+- [ ] Resolve the 11 manuscript pages currently listed in `src/story/meta.json` under
+  `awaitingPages`: 10, 36, 134, 141, 167, 213, 283, 323, 330, 338, and 344. Confirm each
+  page against the source manuscript before adding or changing prose and links.
+- [ ] Reconcile every imported page, title, paragraph, choice label, and destination against
+  the latest manuscript. The importer is a starting point, not proof that extraction is exact.
+- [ ] Audit the complete branching graph for missing bridges, incorrect destinations,
+  unreachable passages, unintended dead ends, and loops that prevent sensible progression.
+- [ ] Confirm all endings, GAME OVER states, epilogues, and special reading-order exceptions
+  against the manuscript. Preserve the Page 10 fourth-wall sequence and the Page 166 → 167
+  direct continuation.
+- [ ] Review achievements and hints against the manuscript and ensure their unlock/display
+  conditions are correct.
+- [ ] Replace placeholder author metadata and confirm the final public title and chapter
+  structure with the author.
+
+### Outstanding: reader experience
+
+- [ ] Run the reader on desktop and mobile; check typography, passage spacing, choice
+  navigation, chapter navigation, terminal screens, and special passage presentations.
+- [ ] Verify save/resume and navigation behaviour, including browser refresh, back/forward,
+  and returning to a saved passage.
+- [ ] Verify accessibility: keyboard operation, visible focus, semantic controls, image
+  alternative text, readable contrast, and reduced-motion behaviour.
+- [ ] Verify media loading, captions, mobile playback, mute behaviour, and graceful handling
+  when a media file cannot load.
+- [ ] Verify PWA installation and offline behaviour on supported mobile and desktop browsers.
+
+### Outstanding: payments, privacy, and operations
+
+- [ ] Complete and test the live Bachs checkout integration using the provider's current API
+  documentation and real sandbox payloads.
+- [ ] Verify webhook signature validation, success/refund event names, idempotency, restore
+  codes, and entitlement changes against provider test events.
+- [ ] Add and publish the privacy policy and terms; verify consent wording, optional email
+  handling, retention, and data deletion procedures.
+- [ ] Configure production secrets and persistent `DATA_DIR`; test backup and restore.
+- [ ] Confirm production hosting, HTTPS, domain, monitoring, error reporting, and deployment
+  rollback procedures.
+- [ ] Complete a real-device purchase/restore test before accepting payments.
+
+### Verification gate for every push
+
+Before calling a push complete, run and record the result of:
+
+```bash
+npm test
+npm run lint:story
+npm run check:media
+npx tsc --noEmit
+npm run build
+```
+
+Also inspect the changed story nodes and their source-manuscript references. A failed or
+unrun check must remain explicitly marked as unverified; do not report the project as
+production-ready until the relevant story, reader, payment, privacy, and deployment checks
+have passed.
+
 ## Before this takes real money
 
 - Replace the placeholder story and the `author` field.
