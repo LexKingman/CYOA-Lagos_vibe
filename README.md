@@ -231,7 +231,7 @@ Do not mark a task complete merely because code was committed; record whether it
 - [x] Extend story linting to validate special continuation and terminal-link targets and include them in reachability checks.
 - [x] Replace the lantern placeholder app icon with stealth-themed interactive-fiction SVG branding and update browser/PWA icon references. Implementation present; production build and device rendering still need verification.
 - [x] Rename the Lagos source manuscript to `Lagos_thriller.json` and update metadata, build, import, and lint paths. Implementation present; build/linter verification still required.
-- [x] Add a dedicated 180×180 PNG Apple touch icon and include PNG/SVG assets in the PWA manifest. Implementation present; iOS device rendering still needs verification.
+- [x] Add a dedicated 180×180 PNG Apple touch icon and include PNG/SVG assets in the PWA manifest. Implementation present; iOS device rendering still needs verification.\n- [x] Implement achievement unlock cards with optional artwork, editable descriptions, native sharing, PNG saving, dismissal, and browser-local unlock persistence. Implementation present; functional and device verification still required.
 
 ### Outstanding: story and manuscript
 
