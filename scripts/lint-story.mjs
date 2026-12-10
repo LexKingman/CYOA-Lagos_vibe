@@ -30,12 +30,12 @@ for(const act of meta.acts){
   if(n.onEnter!==undefined&&!Array.isArray(n.onEnter))fail('node "'+n.id+'": onEnter must be an array');
   if(n.presentation!==undefined&&!["fourth-wall","epilogue"].includes(n.presentation))fail('node "'+n.id+'": invalid presentation');
   const hasChoices=Array.isArray(n.choices)&&n.choices.length>0,hasCont=Boolean(n.continuation?.target),terminal=!hasChoices&&!hasCont;
-  if(n.continuation&&(!n.continuation.target||typeof n.continuation.target!=="string"))fail('node "'+n.id+'": invalid continuation target');
-  if(n.terminalLink&&(!n.terminalLink.target||!n.terminalLink.label?.trim()))fail('node "'+n.id+'": terminalLink needs target and label');
+  if(n.continuation&&(!n.continuation.target||typeof n.continuation.target!=="string"||!n.continuation.target.trim()))fail('node "'+n.id+'": invalid continuation target');
+  if(n.terminalLink&&(!n.terminalLink.target||typeof n.terminalLink.target!=="string"||typeof n.terminalLink.label!=="string"||!n.terminalLink.label.trim()))fail('node "'+n.id+'": terminalLink needs a string target and non-empty label');
   if(terminal&&!n.kind)fail('node "'+n.id+'": terminal node needs kind ending or gameover');
   if(!terminal&&n.kind)fail('node "'+n.id+'": terminal kind is invalid on a node with choices/continuation');
   if(!terminal&&n.epitaph)warnings.push('node "'+n.id+'": epitaph on non-terminal node');
-  for(const c of n.choices??[]){if(!c||typeof c!=="object"){fail('node "'+n.id+'": invalid choice');continue;}if(!c.label?.trim())fail('node "'+n.id+'": choice without label');if(!c.target)fail('node "'+n.id+'": choice without target');if(c.when!==undefined&&!Array.isArray(c.when))fail('node "'+n.id+'": choice conditions must be an array');for(const w of c.when??[])if(!w?.flag)fail('node "'+n.id+'": choice condition without flag');}
+  for(const c of n.choices??[]){if(!c||typeof c!=="object"){fail('node "'+n.id+'": invalid choice');continue;}if(typeof c.label!=="string"||!c.label.trim())fail('node "'+n.id+'": choice without a valid label');if(typeof c.target!=="string"||!c.target.trim())fail('node "'+n.id+'": choice without a valid target');if(c.when!==undefined&&!Array.isArray(c.when))fail('node "'+n.id+'": choice conditions must be an array');for(const w of c.when??[])if(!w?.flag)fail('node "'+n.id+'": choice condition without flag');}
   for(const e of n.onEnter??[])if(!e?.setFlag)fail('node "'+n.id+'": onEnter effect without setFlag');
   nodes.set(n.id,n);nodeAct.set(n.id,act.id);
  }
