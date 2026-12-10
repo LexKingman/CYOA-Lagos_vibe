@@ -49,7 +49,14 @@ function collect(actFile, source) {
     if (node.kind && !["scene", "ending", "gameover"].includes(node.kind)) {
       fail(`node "${node.id}": unknown kind "${node.kind}"`);
     }
-    const terminal = !node.choices || node.choices.length === 0;
+    const hasContinuation = Boolean(node.continuation?.target);
+    const terminal = (!node.choices || node.choices.length === 0) && !hasContinuation;
+    if (node.continuation && !node.continuation.target) {
+      fail("node " + node.id + ": continuation has no target");
+    }
+    if (node.terminalLink && (!node.terminalLink.target || !node.terminalLink.label?.trim())) {
+      fail("node " + node.id + ": terminalLink needs a target and label");
+    }
     if (terminal && !node.kind) {
       fail(
         `node "${node.id}": terminal node has no "kind". Mark it "ending" or "gameover" so dead ends are designed, not accidental`
@@ -94,9 +101,14 @@ for (const act of meta.acts) {
 
 // Dangling targets.
 for (const node of nodes.values()) {
-  for (const choice of node.choices ?? []) {
-    if (choice.target && !nodes.has(choice.target)) {
-      fail(`node "${node.id}": choice "${choice.label}" points at missing node "${choice.target}"`);
+  const targets = [
+    ...(node.choices ?? []).map((choice) => ({ target: choice.target, label: choice.label })),
+    ...(node.continuation ? [{ target: node.continuation.target, label: "continuation" }] : []),
+    ...(node.terminalLink ? [{ target: node.terminalLink.target, label: node.terminalLink.label }] : [])
+  ];
+  for (const link of targets) {
+    if (link.target && !nodes.has(link.target)) {
+      fail("node " + node.id + ": " + link.label + " points at missing node " + link.target);
     }
   }
 }
@@ -115,10 +127,15 @@ if (nodes.has(meta.start)) {
   reachable.add(meta.start);
   while (queue.length) {
     const node = nodes.get(queue.shift());
-    for (const choice of node.choices ?? []) {
-      if (nodes.has(choice.target) && !reachable.has(choice.target)) {
-        reachable.add(choice.target);
-        queue.push(choice.target);
+    const targets = [
+      ...(node.choices ?? []).map((choice) => choice.target),
+      ...(node.continuation ? [node.continuation.target] : []),
+      ...(node.terminalLink ? [node.terminalLink.target] : [])
+    ];
+    for (const target of targets) {
+      if (nodes.has(target) && !reachable.has(target)) {
+        reachable.add(target);
+        queue.push(target);
       }
     }
   }
@@ -152,7 +169,7 @@ for (const node of nodes.values()) {
   }
 }
 
-const terminalCount = [...nodes.values()].filter((n) => !n.choices?.length).length;
+const terminalCount = [...nodes.values()].filter((n) => !n.choices?.length && !n.continuation).length;
 const gameovers = [...nodes.values()].filter((n) => n.kind === "gameover").length;
 
 for (const w of warnings) console.warn(`warn  ${w}`);
