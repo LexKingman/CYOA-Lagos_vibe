@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reduce, createInitialState, offeredChoices, flagsSatisfy } from "./reducer.ts";
+import { reduce, createInitialState, offeredChoices, flagsSatisfy, isTerminal } from "./reducer.ts";
 import type { StoryNode } from "./types.ts";
 
 const nodes: StoryNode[] = [
@@ -14,7 +14,10 @@ const nodes: StoryNode[] = [
     ]
   },
   { id: "b", title: "B", text: "…", onEnter: [{ setFlag: "key" }], choices: [{ label: "to c", target: "c" }] },
-  { id: "c", title: "C", text: "…", kind: "ending" }
+  { id: "c", title: "C", text: "…", kind: "ending" },
+  { id: "d", title: "D", text: "…", continuation: { target: "e", label: "Continue" } },
+  { id: "e", title: "E", text: "…", kind: "gameover" },
+  { id: "f", title: "F", text: "…", kind: "gameover", terminalLink: { target: "a", label: "Return to start" } }
 ];
 
 const ctx = { getNode: (id: string) => nodes.find((n) => n.id === id), start: "a" };
@@ -42,6 +45,23 @@ test("CHOOSE accepts a choice once its flag is set", () => {
 test("CHOOSE rejects unknown targets", () => {
   const s = createInitialState("a");
   assert.equal(reduce(s, { type: "CHOOSE", target: "nope" }, ctx), s);
+});
+
+test("CONTINUE follows a direct continuation without presenting a choice", () => {
+  const s = createInitialState("d");
+  assert.equal(isTerminal(nodes[3]), false);
+  const next = reduce(s, { type: "CONTINUE" }, ctx);
+  assert.equal(next.nodeId, "e");
+  assert.deepEqual(next.history, ["d", "e"]);
+});
+
+test("TERMINAL_LINK follows only the declared terminal link", () => {
+  const s = createInitialState("f");
+  assert.equal(isTerminal(nodes[5]), true);
+  assert.equal(reduce(s, { type: "TERMINAL_LINK", target: "e" }, ctx), s);
+  const next = reduce(s, { type: "TERMINAL_LINK", target: "a" }, ctx);
+  assert.equal(next.nodeId, "a");
+  assert.deepEqual(next.history, ["f", "a"]);
 });
 
 test("BACK pops one step and stops at the start", () => {
