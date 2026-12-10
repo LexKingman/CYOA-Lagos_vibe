@@ -26,7 +26,7 @@ npm run lint:story # story checks on their own
 | `public/story/Lagos_thriller.json` | The Lagos thriller manuscript source. This is what you edit. |
 | `public/icons/` | App icon artwork used by the browser and PWA install manifest. |
 | `public/story/story.json` | Built from the act files on every build. Do not edit by hand. |
-| `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |
+| `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |\n| `public/story/achievements.json` | Achievement titles, unlock pages, descriptions, and optional image paths. Edit this file directly. |
 | `src/story/meta.json` | Title, author, chapter order, and each chapter's entry scene. |
 | `src/engine/` | The game engine and its tests. Pure functions, no storage. |
 | `src/components/` | The reading screen, chapter bar, hint bulb, sheets. |
@@ -85,6 +85,21 @@ Node fields:
 Rules the linter enforces: every `target` must exist, every node must be reachable from the
 start, every node without choices must have a `kind`, ids must be unique, every flag a choice
 requires must be set somewhere, and every chapter in `meta.json` must have an `entry` node.
+
+## Achievements
+
+Edit `public/story/achievements.json` directly. Each achievement has an `id`, `name`, and
+`node` (the page that unlocks it). The optional `description` is the wording shown on the
+unlock card. Add an optional `image` path, such as `/media/achievements/fastest-fingers.png`,
+and an `imageAlt` description when you have artwork. Leave `image` empty for the text-and-emblem
+card; no image is required.
+
+When a reader reaches an achievement's `node` for the first time, the unlock card appears with
+the title, description, optional artwork, Share, Save, and a close button. Share uses the
+device's native share sheet when available; Save exports a PNG achievement card. Unlocks are
+remembered in that browser's local storage and are not repeated when the reader revisits the
+page. This currently follows the reader's local save scope; cross-device account synchronisation
+is not implemented.
 
 ## Chapter order and names
 
