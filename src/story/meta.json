@@ -5,7 +5,12 @@
   "author": "Author name",
   "start": "page-1",
   "acts": [
-    { "id": "act-1", "title": "Lagos", "entry": "page-1" }
+    {
+      "id": "act-1",
+      "title": "Lagos",
+      "entry": "page-1",
+      "file": "Lagos_thriller.json"
+    }
   ],
   "awaitingPages": [
     "page-10",

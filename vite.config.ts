@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["icons/icon.svg", "icons/maskable.svg"],
+      includeAssets: ["icons/icon.svg", "icons/maskable.svg", "icons/apple-touch-icon.png"],
       manifest: {
         name: "Lagos",
         short_name: "Lagos",
@@ -22,6 +22,7 @@ export default defineConfig({
         categories: ["books", "games"],
         icons: [
           { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" },
+          { src: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
           { src: "/icons/maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
         ]
       },

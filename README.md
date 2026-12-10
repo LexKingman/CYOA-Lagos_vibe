@@ -23,7 +23,7 @@ npm run lint:story # story checks on their own
 
 | Path | What it is |
 | --- | --- |
-| `public/story/act-*.json` | The manuscript, one file per chapter. This is what you edit. |
+| `public/story/Lagos_thriller.json` | The Lagos thriller manuscript source. This is what you edit. |
 | `public/icons/` | App icon artwork used by the browser and PWA install manifest. |
 | `public/story/story.json` | Built from the act files on every build. Do not edit by hand. |
 | `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |
@@ -40,7 +40,7 @@ npm run lint:story # story checks on their own
 
 The current text was imported from the author's manuscript PDF with
 `node scripts/import-manuscript.mjs`. Drop a revised PDF into `uploads/` and run that again to
-replace `public/story/act-1.json`. It prints anything it could not place (dangling links,
+replace `public/story/Lagos_thriller.json`. It prints anything it could not place (dangling links,
 unreachable pages, nodes with no prose) instead of guessing. Re-importing overwrites the act
 file, so make prose fixes in the manuscript, not only in the JSON.
 

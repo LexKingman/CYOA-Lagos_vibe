@@ -6,10 +6,8 @@ import { join } from "node:path";
 const ROOT = new URL("../", import.meta.url).pathname;
 const readJson = async (p) => JSON.parse(await readFile(join(ROOT, p), "utf8"));
 
-async function loadActs(dir) {
-  const files = (await readdir(join(ROOT, dir)))
-    .filter((f) => /^act-\d+\.json$/.test(f))
-    .sort();
+async function loadActs(dir, actDefinitions) {
+  const files = actDefinitions.map((act) => act.file ?? `${act.id}.json`);
   return Promise.all(files.map((f) => readJson(join(dir, f))));
 }
 
@@ -19,7 +17,7 @@ const fail = (msg) => errors.push(msg);
 
 const meta = await readJson("src/story/meta.json");
 // Every act is free now; story.json and hints.json are build output, not authoring input.
-const acts = await loadActs("public/story");
+const acts = await loadActs("public/story", meta.acts);
 
 const actById = new Map(meta.acts.map((a) => [a.id, a]));
 const nodes = new Map();

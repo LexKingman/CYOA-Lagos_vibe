@@ -281,7 +281,7 @@ const emptyText = nodes.filter((n) => !n.text).map((n) => n.id);
 const strayLinks = nodes.filter((n) => /Go to\s+(?:the\s+)?page/i.test(n.text ?? "")).map((n) => n.id);
 
 mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(join(OUT_DIR, "act-1.json"), JSON.stringify({ act: "act-1", nodes }, null, 2) + "\n");
+writeFileSync(join(OUT_DIR, "Lagos_thriller.json"), JSON.stringify({ act: "act-1", nodes }, null, 2) + "\n");
 writeFileSync(join(OUT_DIR, "achievements.json"), JSON.stringify(achievements, null, 2) + "\n");
 
 console.log(
