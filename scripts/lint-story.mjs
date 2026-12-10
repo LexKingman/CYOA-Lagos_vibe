@@ -86,7 +86,7 @@ function collect(actFile, source) {
   }
 }
 
-acts.forEach((a) => collect(a, `public/story/${a.act}.json`));
+acts.forEach((a) => collect(a, `public/story/${actById.get(a.act)?.file ?? `${a.act}.json`}`));
 
 // Every act needs an entry node that exists and belongs to that act.
 for (const act of meta.acts) {
