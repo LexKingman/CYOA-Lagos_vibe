@@ -61,6 +61,10 @@
         {
           "label": "Add the money: Reach back into your pocket and slide him an extra 3,000 Naira. It’s a small price to pay for speed",
           "target": "page-30"
+        },
+        {
+          "label": "Stand your ground: Your American pride flares up. You have given enough and do not really have anything to hide. Tell him you are on official business and to take it or let you pass.",
+          "target": "page-7"
         }
       ]
     },
@@ -99,8 +103,8 @@
       "text": "You are sitting in Danfuga’s study, ostensibly refining the \"Folder Pickpocket\" list.\n\nYou’ve become the Chief’s shadow, the man who turned his rivals into ghosts. But while your right hand is working for Danfuga, your left hand is still monitoring the Agency’s \"Heartbeat\" server—a low-level pinger that tells you if your old credentials are still active.\n\nSuddenly, the ping stops. There’s only one person that could have stopped it. The Director.\n\nThe Director didn't just deactivate your access; he mirrored it. You realize that for the last twenty-four hours, every time you logged into the Agency’s secure back-door to siphon data for your \"Insurance File,\" The Director was watching the data leave. He wasn't trying to stop you; he was tracing the destination.\n\nHe’s probably staring at a screen at the moment showing the \"Insurance File\" upload progress. He’s probably seen the video of the UN mediator, the Mushin massacre footage, and his own signed orders. He’s probably realized you aren’t just a rogue operative, but a blackmailer building a gallows for the entire Agency.\n\nYour best guess? He won’t call a hit squad, at least not now. The director is a calculating man. He’ll probably call someone who would trade you in a heartbeat for the Agency to be in his debt. He’ll call CHIEF ABIDEMI DANFUGA.",
       "choices": [
         {
-          "label": "Continue to page 53",
-          "target": "page-53"
+          "label": "Continue to page 10",
+          "target": "page-10"
         }
       ]
     },
@@ -114,7 +118,8 @@
           "label": "Continue to page 53",
           "target": "page-53"
         }
-      ]
+      ],
+      "presentation": "fourth-wall"
     },
     {
       "id": "page-11",
@@ -189,6 +194,10 @@
         {
           "label": "The Safe House: Follow the protocol. Head for the pre-arranged Agency \"Cold Site\" in Victoria Island. It’s a fortified luxury apartment where Chidi should be waiting with a fresh briefing",
           "target": "page-89"
+        },
+        {
+          "label": "The Ghosting: Avoid the Agency site and head for a crowded district where no one asks for ID—a pay-by-hour motel where the music can drown out your thoughts.",
+          "target": "page-36"
         }
       ]
     },
@@ -227,7 +236,11 @@
       "text": "You don't like the look of the man in the Senator suit. You don't like that he’s alone, and you definitely don't like that he knows your name. You pivot, reaching for the metal push-bar of the door you just exited.\n\nClick.\n\nIt doesn't budge. It’s a one-way security door—designed to let people out, but never back in. In your fatigue, you overlooked the most basic rule of escape and evasion: Never enter a space without a confirmed exit.\n\nThe man in the suit doesn't even move toward you. He just whistles. From behind the concrete pillars of the loading dock, a man in black tactical vest emerges. He isn't carrying traditional Nigerian police weapons; this is a suppressed submachine gun—high-end, foreign-made.\n\n\"Toby, Toby,\" the man sighs, shaking his head. \"You should have stayed in the crowd. Out here, nobody hears the silenced ones.\"\n\nYou reach for your bag, but a red laser dot settles on the bridge of your nose. You realize too late that your \"backdoor\" was actually a funnel. You’ve been liquidated before your mission even started.\n\nYou managed to die before even leaving the airport grounds. Maybe research isn't everything. Olodo.",
       "kind": "gameover",
       "epitaph": "Dead end.",
-      "achievement": "fastest-fingers"
+      "achievement": "fastest-fingers",
+      "terminalLink": {
+        "target": "page-1",
+        "label": "Return to Page 1"
+      }
     },
     {
       "id": "page-22",
@@ -271,6 +284,10 @@
         {
           "label": "Argue the point: \"This isn't Oshodi. I paid for the full trip",
           "target": "page-117"
+        },
+        {
+          "label": "Exit quietly: Do not make it worse. Get out and figure out where the hell you are.",
+          "target": "page-141"
         }
       ]
     },
@@ -521,9 +538,25 @@
       "act": "act-1",
       "title": "THE SOS",
       "text": "You stand in the shadows of a crumbling Isolo warehouse, your clothes torn and your skin stinging from the gutter water. Your bag—and everything in it—is gone. You feel a hollow pit in your stomach. This isn't how the \"specialist\" from Maryland was supposed to land.\n\nYou pull the burner phone from your pocket. Your instructions were clear: Only call the local fixer in a life-or-death emergency. You tell yourself this counts.\n\nYou dial the encrypted number. It rings three times before a cold, female voice answers. \"Report.\"\n\n\"This is Toby. I was intercepted. I've lost the primary kit and the surveillance laptop. I’m at a secondary location in Isolo. I need an extraction and a re-kit.\"\n\nThere is a long, deafening silence on the other end. \"Understood, Toby. Stay at your coordinates. A silver van will arrive in ten minutes. Password is 'Bluebird'.\"\n\nThe van arrives exactly on time. But the men inside aren't carrying a new gear bag for you. They are wearing \"black-site\" tactical gear. They don't greet you. They simply zip-tie your hands and push you into the back.\n\n\"Wait, what is this?\" you demand.\n\n\"The mission is scrubbed,\" the lead operative says, not looking at you. \"You were compromised within sixty minutes of landing. You're a liability now.\"\n\nNext Page\n\nTHE FOLLOW-UP: DEBRIEFING AT FORT MEADE\n\nTwo weeks later, you are sitting in a windowless room in Maryland. No sun. No Lagos heat. Just the hum of fluorescent lights. Your supervisor slides a file across the desk. It’s a discharge notice.\n\n\"You had the training, Toby. But you didn't have the grit. You let a local taxi driver take your kit. You called for help, you didn’t even try to fix things. We can't have you in the field.\"\n\nYour rank is stripped. Your security clearance is revoked. In the world of private intelligence, word travels fast. You aren't a specialist anymore. You're just a guy who couldn't handle a night in Isolo.\n\nYou took the easy way out. The Agency likes their operatives like Lagos likes its suya: tough enough to handle the fire.",
-      "kind": "gameover",
       "epitaph": "Dead end.",
-      "achievement": "the-return-ticket"
+      "achievement": "the-return-ticket",
+      "choices": [
+        {
+          "label": "Continue to Page 52",
+          "target": "page-52"
+        }
+      ]
+    },
+    {
+      "id": "page-52",
+      "act": "act-1",
+      "title": "THE FOLLOW-UP: DEBRIEFING AT FORT MEADE",
+      "text": "Two weeks later, you are sitting in a windowless room in Maryland. No sun. No Lagos heat. Just the hum of fluorescent lights. Your supervisor slides a file across the desk. It’s a discharge notice.\n\n\"You had the training, Toby. You didn’t have the grit. You let a local taxi driver take your kit. You called for help, you didn’t even try to fix things. We can’t have you in the field.\"\n\nYour rank is stripped. Your security clearance is revoked. In the world of private intelligence, word travels fast. You aren’t a specialist anymore. You’re just a guy who couldn’t handle a night in Isolo.\n\n[ACHIEVEMENT UNLOCKED: THE RETURN TICKET]\n\nYou took the easy way out. The Agency likes their operatives like Lagos likes its suya: tough enough to handle the fire.\n\nGAME OVER: Return to Page 1 and try to keep your balls on this time.",
+      "kind": "gameover",
+      "terminalLink": {
+        "target": "page-1",
+        "label": "Return to Page 1"
+      }
     },
     {
       "id": "page-53",
@@ -601,6 +634,10 @@
         {
           "label": "Search for a Phone: Keep the choke tight and use your free hand to check his pockets. If he has a phone, you might be able to trace who he's really working for",
           "target": "page-67"
+        },
+        {
+          "label": "Silence Him: End him, take the envelope and vanish from the building.",
+          "target": "page-283"
         }
       ]
     },
@@ -662,7 +699,8 @@
       "title": "THE ARCHITECT",
       "text": "It’s close to two years now.\n\nChief Danfuga is the President-elect, but he doesn't make a single decision without receiving an encrypted text from an untraceable source.\n\nDirector Miller is still at the Agency, but he is now your personal mole, feeding you the secrets of the Western world to keep his own crimes buried.\n\nYou are sitting on a private balcony in a coastal villa in Cape Verde. Ayo is at a desk nearby, managing a vast, dark-web network that monitors every whisper in the Nigerian government.\n\nYou aren't a hero. You aren't a ghost. You are the Architect. You let the monsters keep their thrones, but you are the one who tells them when to sit and when to speak. You have traded your soul for a leash that reaches around the world.\n\nThe laptop sits on the table beside your drink. The file is still there. 99.9%. Waiting.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "presentation": "epilogue"
     },
     {
       "id": "page-67",
@@ -725,7 +763,7 @@
         },
         {
           "label": "The Silent Descent: Climb down the side of the building using the AC units as footholds. It’s slower, but quieter",
-          "target": "page-83"
+          "target": "page-346"
         }
       ]
     },
@@ -872,6 +910,14 @@
         {
           "label": "The Clean Sweep: \"Don't let a single soul leave this room. We need to send a message to the mainland: Popsy is finished",
           "target": "page-104"
+        },
+        {
+          "label": "The Psychological Break: Ignore the soldiers and go straight for Sunday. Take him down in front of his men.",
+          "target": "page-350"
+        },
+        {
+          "label": "The Firebrand: Kill Sunday and the high-ranking guards, then set the warehouse on fire.",
+          "target": "page-352"
         }
       ]
     },
@@ -1052,10 +1098,6 @@
         {
           "label": "The Hesitation: You let him explain. You hope there’s a good explanation for what’s happening",
           "target": "page-178"
-        },
-        {
-          "label": "The Quick Draw: You realize this is the only moment you'll be this close to Danfuga. You go for the guard's gun, intending to take the Chief hostage",
-          "target": "page-29"
         }
       ]
     },
@@ -1411,14 +1453,26 @@
       "act": "act-1",
       "title": "THE CONFRONTATION",
       "text": "The sound of the laptop snapping shut is like a gunshot in the quiet room.\n\n\"The Director wants us both dead,\" you say, your voice cutting through the humid air. \"That makes us partners of necessity, not friends. I want to see the rest of your files on Operation Sundown. I want the names of every agent involved. And I want a 50% cut of allocated funds.\"\n\nInstantly, the guard flanking the door moves. A massive man with a jagged scar across his knuckles. He slams his gun against your temple. The cold steel is a sharp contrast to the heat of the night.\n\n\"You dey mad?\" the guard growls. \"Who this one dey follow talk? Who your papa be??\"\n\nDanfuga raises a single, manicured hand. The room freezes. He looks at you for a long moment, then a slow, deep chuckle rumbles in his chest.\n\n\"You see?\" Danfuga says to his guard. \"That is why the Americans are dangerous. They don't have manners, but they have steel in their blood.\" He looks back at you, his eyes narrowing. \"You want a seat at my table, Toby? Fine. But in my world, you don't buy a seat with words. You buy it with blood.\"\n\nHe leans forward, the smell of expensive tobacco and suya clinging to him. \"My sources tell me you have a handler waiting at a 'cold site'—a shortlet in Victoria Island. Go to him. If you are truly done with the Agency, prove it. Bring me his head… or at least his Agency-issued biometric key\"\n\nWhat is your move?\n\n[Accept the Hit]: You take the Beretta from the guard’s hand (with Danfuga's nod) and head to the car. To survive, you must kill the only ally you have left in Nigeria. (Go to",
-      "kind": "ending"
+      "choices": [
+        {
+          "label": "Accept the Hit: Take the Beretta from the guard and head to the car. To survive, kill the only ally you have left in Nigeria.",
+          "target": "page-118"
+        },
+        {
+          "label": "The Quick Draw: Use this moment to seize the guard's gun and take Chief Danfuga hostage.",
+          "target": "page-29"
+        }
+      ]
     },
     {
       "id": "page-166",
       "act": "act-1",
       "title": "THE MARTYR’S GHOST",
       "text": "The upload bar hits 99%.\n\nAyo is shaking, his breath coming in ragged gasps. Outside, the world has gone silent, the kind of silence that precedes a lightning strike. You look at the screen—the faces of the people Danfuga murdered, the digital signatures of the Director’s betrayals… and then it hits you. You were never meant to survive this. You were just the delivery mechanism.\n\n\"Ayo,\" you say, your voice terrifyingly calm. \"Get in the water. Swim toward the bridge and don't look back.\"\n\n\"Toby, wait. What are you doi—\"\n\n\"Go!\" you roar. You shove him through the back hatch into the black, oily waters of the lagoon.\n\nThe door to the shack splinters. Igboho steps in, but he isn't the arrogant soldier he was. He sees the glow of the laptop and the look in your eyes. He knows he’s looking at a man who has already moved past the fear of death.\n\n\"Chief says it's over, Toby,\" Igboho says, his finger tightening on the trigger. \"Just close the lid. We can still walk you out of here.\"\n\nYou look up at the ceiling, right into the thermal lens of the Agency drone hovering a thousand feet above. You know Director Miller is watching. You know he can see your thumb hovering over the Enter key.\n\n\"Hey, Boss,\" you whisper, knowing that Igboho is bugged. \"You should have never put me on this mission. That’s a mistake you can’t come back from\"\n\nThe bar hits 100%.\n\n[SEND COMPLETE] blazes across the screen in bright, defiant green.\n\nAt that exact moment, a thousand servers across the globe receive the file. The New York Times, the BBC, the Nigerian High Command—the truth is out. You don't wait for Igboho to fire. You pull your sidearm and put a round into the floorboards next to a leaking kerosene lamp.\n\nThe world turns white.\n\nThe Hellfire missile from the drone arrives at the same time the kerosene ignites. The explosion is a pillar of fire that rises from the heart of Makoko, lighting up the Lagos skyline like a second sun.\n\n**********************************************************************************",
-      "kind": "ending"
+      "continuation": {
+        "target": "page-167",
+        "label": "Continue"
+      }
     },
     {
       "id": "page-167",
@@ -1426,7 +1480,8 @@
       "title": "THE ASHES",
       "text": "Three days later. The Agency has been dismantled. The Director is in a high-security cell, awaiting a Senate hearing. In Lagos, Chief Danfuga’s estate is being swarmed by the military; he didn't even make it to the airport before his own guards turned on him.\n\nIn a small village outside of Lagos, a young man named Ayo sits in an internet café. He opens a news site. The lead story is about the \"Lagos Leaks.\" There is no mention of a Maryland operative named Toby. There is no body to bury. And there never will be.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "presentation": "epilogue"
     },
     {
       "id": "page-168",
@@ -1559,7 +1614,12 @@
       "act": "act-1",
       "title": "THE SAVE",
       "text": "You don’t just climb; you flow. Using the rusted AC bracket as a step, you lunge upward, grabbing the roof’s gutter and swinging your weight over the parapet in one fluid motion. You realize the roof is your best option and you’re just in time to see the abduction. Two men in tactical windbreakers are shoving a blindfolded Chidi into the rear of a white transit van.\n\nThe engine roars. The tires screech against the asphalt three stories below. You don’t hesitate. You sprint across the flat roof, your bare feet slapping against heat-baked concrete. You track the van’s trajectory as it peels out of the compound.\n\nYou hit the edge of the building at a dead sprint and launch.\n\nFor a second, you’re weightless—the gentle Lagos night breeze swaying you. Then comes the bone-jarring impact. You slam onto the roof of the van, your fingers clawing into the rain gutters to keep from being thrown off as the driver pulls a hard, jagged turn onto the main road.\n\nThe van swerves wildly. The operative in the passenger seat rolls down his window, leaning out to fire upward, but you are already moving. You shift your weight, swing your legs over the side, and deliver a brutal, two-footed kick into the man’s head, sending his upper body slamming back into the cabin.\n\nYou don’t wait. You grab the edge of the door frame, swing inside the moving vehicle through the open window, and grapple with the driver.\n\nThe cabin becomes a blur of violence. Your thumb finds the driver’s eye socket while his other hand wrenches the steering wheel to the left. The van clips a parked car, the\n\nimpact sending the interior into a spin. The second operative in the back reaches for a sidearm, but you grab the driver's discarded tactical knife from the center console.\n\nIn one continuous motion, You dive over the seat. You catch the back-seat operative under the chin with the blade before the man can level his weapon.\n\n\"Get down!\" You roar at Chidi.\n\nYou lunge back for the steering wheel just as the driver pulls a compact pistol. You slam the gear shift into park while the van is still doing forty. The transmission screams in agony. The vehicle fishtails, flipping onto two wheels before slamming back down in a cloud of tire smoke and burning rubber.\n\nThe driver is thrown through the windshield. The man in the back is dead.\n\nThe van groans to a halt in the middle of a deserted intersection. You, blood trickling from a cut on your forehead, immediately turns to the rear. You slice Chidi’s zip-ties with the bloodied knife and pull the blindfold off.",
-      "kind": "ending"
+      "choices": [
+        {
+          "label": "Continue to Page 348",
+          "target": "page-348"
+        }
+      ]
     },
     {
       "id": "page-187",
@@ -1743,7 +1803,8 @@
       "title": "THE DARK CELL",
       "text": "Six weeks?. In the darkness of the dark cell beneath the mansion, time isn't measured in hours, but in the vibrations of the floorboards above.\n\nYou live in a cycle of muffled luxury and sharp silence. Every few days, the ceiling hums with the bass of a high-society party—laughter, Afrobeats, and the clinking of crystal. Above you, the elite of Lagos toast to a stability built on the corpses you left in the study. Nobody knows you are down here. To the world, you are a failed agent who vanished into the humidity of the coast.\n\nYou aren't tortured with pliers or fire. Danfuga is more sophisticated than that. He uses the most architectural weapon of all: Isolation.\n\nEvery morning, a tray of jollof rice and bottled water is slid through a slot. And every evening, a recorder is placed on the small drafting table they provided. To keep the lights on—to keep the air flowing—you have to speak.\n\nAnd you have spoken.\n\nYou’ve mapped out the hierarchy of Popsy’s street network, ensuring Danfuga could dismantle it with surgical precision. You’ve handed over the dossier on Dr. Wale Adeyemi, the Agency’s hand-picked replacement. You told them about Wale’s offshore accounts and his weak spots. Within a week of your confession, you heard whispers of the consequence; the replacement had been neutralized before he even stepped into the office.\n\nYou are the silent engine behind a new, terrible overlord. Danfuga doesn't just have the oil and the aid money now—he has the Blueprint. He knows how the Agency thinks because you taught him. He knows where the bodies are buried because you pointed to the shovels.\n\nSometimes, you stare at the blank drafting paper they give you. You try to draw an exit, a flaw in the basement’s structural integrity, a way out. but your hands shake too much.\n\nEvery time you close your eyes, you feel the weight of Sunday’s body pinning you to that desk. You see Ayo’s cracked glasses.\n\nThis isn't the life you imagined when you left Maryland. You weren't supposed to be the foundation for a tyrant. You were the one who was going to expose the rot, not become the very mortar holding it together.\n\nDown here, in the dark, you realize the ultimate irony of your profession: You finally designed something that will last forever. A prison. And you’re the only one inside it.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "presentation": "epilogue"
     },
     {
       "id": "page-213",
@@ -1900,6 +1961,10 @@
         {
           "label": "Draw and Shoot Danfuga Now — Go for your sidearm and put Danfuga down right here while his back is turned, before he realizes you set him up",
           "target": "page-144"
+        },
+        {
+          "label": "Dive for Cover and Play the Chaos: Drop behind the concrete pillar and let Popsy's assault weaken Danfuga's guard.",
+          "target": "page-213"
         }
       ]
     },
@@ -2547,7 +2612,16 @@
       "act": "act-1",
       "title": "THE CALL FROM MARYLAND",
       "text": "The lead operative doesn’t take his eyes off you as a soft, encrypted chime sounds from the satellite handset in his palm. He taps the speaker button and holds the black device a foot from your face, right beside where Popsy’s body lies cooling on the tile floor.\n\nFor three seconds, there is only the faint hum of a transatlantic line connecting from Maryland. Then a calm, familiar voice fills the room—steady, unhurried, and completely devoid of anger.\n\n\"Toby,\" Director Miller says, sounding less like a man under siege and more like a senior executive reviewing a routine report. \"I have to admit, you’ve had a busy week.\"\n\n\"Call your dogs off, Miller,\" you say, keeping your voice tight despite the zip-ties biting into your wrists. \"Let these people go and pull back, or everything—the ledgers, the routing keys, your emails—goes live before morning.\"\n\nOn the other end of the line, Miller lets out a quiet sigh.\n\n\"You’re thinking like a cornered man, Toby, and cornered men make sloppy calculations. Right now, at 8:03 PM Eastern Time, your mother just locked her front door in Silver Spring, Maryland, and your younger sister’s blue Honda Civic is parked three blocks away outside her evening shift. I don’t even need to make an international call to reach them.\"\n\nYour chest goes hollow. Every ounce of fight drains out of you in a single second, replaced by the crushing certainty that this is a war you were never built to win. You aren’t fighting one corrupt official you can corner—you are fighting a boundless machine that owns the skies, rewrites the headlines, and sits parked outside your mother’s front door. Even if you burned Miller to the ground tomorrow, your family would be buried long before the smoke cleared.\n\n\"Here is the part you’re missing,\" Miller continues smoothly, his tone shifting into something almost warm, like a mentor offering a second chance. \"I don’t hate you, Toby. Honestly? What you pulled off in Lagos shows more spine and field instinct than half the analysts sitting in Maryland right now. You stumbled into a mess you weren't briefed for, and you survived. The Agency doesn't throw away good talent when it can put it back to work.\"\n\nYou stare at the handset, your mind spinning as you realize the game he is playing. He doesn't just want the information locked and buried; he wants you to be the one to carry it out, that way you have no choice but to be loyal to him.\n\n\"The problems you’ve caused are already brewing in meetings,\" Miller says evenly. \"We’ll bury the noise, but Danfuga has become a loose end who needs to be removed permanently—the exact mission we sent you to Nigeria to finish. Complete the mission, destroy the information; prove you’re still one of ours, and you can still come home.\"\n\nThe lead operative’s thumb hovers over his weapon as Miller lays out the final terms: \"You have two ways out of that room tonight. Either you put a leash on your new found friends—take the dead old man's place right there in Lagos, and run his crew for me. You’ll lead them to wipe Danfuga off the map so your friends and your family both stay breathing, but you can never leave Lagos... or you let my team clean up those two locals right now, step back into uniform with my operators, finish Danfuga yourself, and catch the next flight home to Maryland with a promotion waiting on your desk.\"\n\n“The choice is yours Toby. Of course there’s always the option of being stubborn and getting killed”.\n\nThe handset goes quiet, save for the faint static of the Maryland line. Beside you, Ayo is trembling against the wall, and across the room, Sunday stares at you through bloodied eyes, waiting to see what kind of man you really are.\n\nIf you choose to protect Ayo and Sunday and step into Popsy’s shoes in Lagos, turn to\n\nIf you choose to save your family, abandon the crew, and return to the Agency’s side, turn to Page 338.",
-      "kind": "ending"
+      "choices": [
+        {
+          "label": "Protect Ayo and Sunday and step into Popsy's shoes in Lagos.",
+          "target": "page-330"
+        },
+        {
+          "label": "Save your family, abandon the crew, and return to the Agency's side.",
+          "target": "page-338"
+        }
+      ]
     },
     {
       "id": "page-336",
@@ -2605,6 +2679,65 @@
       "kind": "gameover",
       "epitaph": "Dead end.",
       "achievement": "local-enforcer"
+    },
+    {
+      "id": "page-346",
+      "act": "act-1",
+      "title": "THE SLOW DESCENT",
+      "text": "You bypass the rusted fire escape and swing carefully out onto the bolted steel bracket of the first AC unit, keeping your weight tight against the concrete wall so nothing shifts or rattles loose. Each rung down means testing rusted sheet metal with the toe of your boot, feeling the warm exhaust hum against your palm, and keeping your eyes locked on the shadows below before committing your weight.\n\nHalfway down, the ambient glow from the street catches what sits right beneath the ledge: jagged shards of broken glass and twisted scrap metal piled inside the dumpster, plus a slick patch of oil and standing drainage water on the alley concrete. Anyone dropping blind from twelve feet up—especially in the dark—would either tear an ankle to shreds on the landing or smash straight onto sharp metal with zero time to run. You aren’t built out of movie steel; a bad drop there would have ended him before the night even started.\n\nDropping quietly into the narrow gap behind the final compressor unit, you press flat against the damp wall and look past the dumpster toward the mouth of the alleyway.\n\nThere, tucked into a recessed doorway, stands a man in dark clothes holding a suppressed sidearm low against his thigh—waiting for someone to drop or bolt out of the alley. Farther down where the lane meets the main street, two dark sedans sit idling with their lights dimmed. Men in sharp \"Senator\" suits—the same look as the men from the airport photos—stand beside the doors, scanning the block with cold, deliberate eyes.\n\nThis isn't a random street mugging. It’s a coordinated sweep.\n\nYou can’t go back up the wall, and you can’t walk straight into the gun barrels waiting at the end of the lane. You need Chidi—your informant turned handler—to figure out who tipped these elite guards off and why they know your movements so cleanly. Two spots come to mind right now.\n\nWhere do you go?",
+      "choices": [
+        {
+          "label": "The Safe House",
+          "target": "page-89"
+        },
+        {
+          "label": "The Rusty Pipe",
+          "target": "page-202"
+        }
+      ]
+    },
+    {
+      "id": "page-348",
+      "act": "act-1",
+      "title": "48 HOURS DARK",
+      "text": "You slice through the last of the heavy zip-ties biting into Chidi’s wrists and haul him upright behind the cover of the parked van, both of you breathing hard as distant sirens start to bleed through the Lagos night.\n\n\"Talk to me,\" you say, keeping your voice low while your eyes sweep the dark mouth of the alley. \"Who the hell were those men, and how did they have my room number?\"\n\nChidi rubs his raw wrists, staring back toward the shadows where the snatch team went down—genuinely rattled, the usual smooth handler composure stripped clean off his face. \"I don't know, Toby. Nobody outside the station desk was supposed to know I booked you into that hotel. Either we’ve got enemies with eyes inside local immigration, or someone burned our transit protocol.\"\n\n\"So what's the play? Because we're sitting ducks out here.\"\n\n\"We split up right now—two sets of tracks are harder to pin than one,\" Chidi says, already reaching into his jacket for a creased slip of paper and pressing it into your palm. \"Go dark for forty-eight hours. No phones, no external channels, no checking back into any hotel under your name or alias. Let me scrub our trail and find out who leaked the room.\"\n\nYou glance down at the handwritten mainland address. \"And after two days?\"\n\n\"Show up there after sundown. It’s an old, shuttered clinic boarded up years ago, completely off the grid. I have a local contact who can help us figure out how those muscles got that close. Keep your head down until then.\"\n\nBefore you can press him further, Chidi slips into the shadows toward the main road, leaving you alone in the humid dark with a scrap of paper and forty-eight hours to stay alive.",
+      "choices": [
+        {
+          "label": "Continue to Page 150",
+          "target": "page-150"
+        }
+      ]
+    },
+    {
+      "id": "page-350",
+      "act": "act-1",
+      "title": "THE PSYCHOLOGICAL BREAK",
+      "text": "You flick your chin toward the crates and street boys scrambling in the dim light, giving the Elite Guards a crisp, unmistakable order: keep the floor locked down, sweep the perimeter, and leave Sunday to you. The masked guards move like clockwork—cold, silent, and methodical—herding Popsy’s boys back behind steel racks and stacked medical pallets while you peel off toward the back office.\n\nSunday is already half-panicked, sweating through his shirt as he fumbles with his radio, barking clipped orders into the static while trying to pull his boys back into a defensive line. He’s a mid-level enforcer suddenly realizing the night didn't go by the street rulebook.\n\nTwo of his men break from behind a stack of supplies ahead of you—one swinging a heavy iron pipe wild enough to throw his own balance off, the other snapping a compact pistol up toward your ribs. Thwip. Thwip. Two suppressed rounds punch into them before either can finish the motion. The pipe clangs across the concrete; the second man folds silently against a crate.\n\nYou step over him and close the distance on Sunday before he can clear his holster. You’re in his space before his brain even catches up; shoulder driving into his sternum, pinning him back against the metal shelving with a loud clang that shakes loose half-empty boxes overhead.\n\n\"Look around,\" you say, keeping your voice low and flat right in his ear while his eyes dart frantically toward the dark aisles, desperate for someone to bail him out. \"It’s just me and you here. It’s over\"\n\nYou hit him; hard, heavy, practical blows. A left hook snaps his head back against the steel upright; a knee drives into his gut that forces a ragged wheeze out of his teeth. For two.. three seconds, you’ve got him completely unglued—back bent, breath stolen, eyes wide with raw shock as the tough guy act cracks wide open. You’re right on top of him, finishing the job.\n\nThen something sharp catches the dim, uneven light off to your right.\n\nA young guy from Sunday’s crew with wild eyes and a heaving chest, probably desperate to be the hero who saves his boss—has slipped past the guards' line along the wall, a heavy, broad blade gripped tight in a sweaty fist.\n\nYou try to pivot out of Sunday’s weight, shifting your hips to bring your weapon around, but Sunday lunges forward in pure panic, pinning your arm just long enough. The blade comes in low and brutal—sinking hot and deep into your side just below the ribs.\n\nAir leaves your lungs in a sharp, hollow gasp. Before you can wrench free, Sunday shoves hard against your chest with both hands, knocking your balance off as the attacker twists and drives the steel in a second time.\n\nThe warehouse lights smear into long, dizzying streaks. Voices sound muffled, like you’re underwater, even as boots scuff and shouts echo somewhere far off. You hit the cold concrete hard, the sharp sting giving way almost instantly to a heavy, spreading warmth, and you know before the dark takes the rest of your sight that the fight is already over.\n\n[GAME OVER]",
+      "kind": "gameover"
+    },
+    {
+      "id": "page-352",
+      "act": "act-1",
+      "title": "THE FIREBRAND — PART I: THE LOCKDOWN",
+      "text": "Your fist snaps and just like that the room stops acting like a street scuffle and starts moving like a drill.\n\nNo wasted bullets, no shouting over each other. Before Popsy's boys even turn all the way toward your voice, two masked Elite Guards slide through the outer aisles. They toss flash-bangs behind the stacked medical crates and kick over tall metal racks so the lane from the loading bay to the back room turns into a narrow funnel. Another guard steps to the side door, barrel sweeping slow and steady, cutting off the back alley crew members would take when Sabo heat starts rising.\n\nEvery corner is covered. You didn't walk into a warehouse in the dark without thinking through how cornered men move: pin the crowd down, choke off the exits, herd the small fry back, and trap the top guys in the open.\n\nInside the back room, the old wooden frame rattles on its hinges as Sunday scrambles around, his walkie-talkie spitting static and half-cut orders. Next to him stand three guys around twenty-four or twenty-five, wearing plain tees, cargos, and worn sneakers, hands already moving toward weapons a second too late. You’re sure these are top lieutenants of the sect.\n\nThe Elite Guards don't rush in messy. That's the whole play: the guards box the regular boys in against the far wall while closing a tight ring around Sunday and the three lieutenants, locking them in where nobody else can reach them and they've got nowhere to slip. One of the popsy’s boys glance over at the quiet, dead-still masks of the Elite Guards, then looks over at Sunday whose loud voice just broke into a shaky, frantic stammer. It hits their faces all at once. This isn't a normal turf fight or raid. Their bosses are about to get put down right in front of everybody.",
+      "choices": [
+        {
+          "label": "Continue to Page 353",
+          "target": "page-353"
+        }
+      ]
+    },
+    {
+      "id": "page-353",
+      "act": "act-1",
+      "title": "THE FIREBRAND — PART II: ASH AND RESPECT",
+      "text": "Inside the ring, Sunday tries to bluff first, puffing his chest out and barking a threat like he's still calling shots on his own turf, saying Popsy has eyes everywhere, that touching him means war across the whole mainland. The lieutenants back him up with hard stares and twitchy hands near their waistbands, trying to act like seasoned freedom fighters who don't blink.\n\nThe bluff dies fast. Masked barrels stay rock-steady, boxed tight around the three of them with zero room to flank or bolt. Sunday's voice thins out as the reality sinks in: nobody is coming, and nobody is negotiating.\n\nThen the ring opens up; a tight, controlled execution. Suppressed bursts and clean shots rake across the enclosed circle, putting Sunday down first and dropping the three young lieutenants before their hands can even edge forward.\n\nRight after the shots settle, you turn toward the pinned crowd along the far wall where the rest are huddled—teenagers barely old enough to handle heavy steel, eyes wide and shaking in the dim light.\n\n\"The young ones, open a lane and let them walk,\" you call out over the quiet hum of the room. \"Tell them to get out and run home.\"\n\nTwo Elite Guards shift a half-step back without taking their eyes off the pinned men, clearing a narrow gap along the side wall. The teenagers don't hesitate, they bolt through the opening and vanish into the alley outside, leaving guns and pride behind.\n\nWith the remaining crew clear, the stronghold comes down. Fuel and oil hit the crates, timber frames, and stacked floor supplies; a flare arcs in and catches fast. Flames roar up the dry wood and old racks, thick black smoke rolling toward the ceiling and spilling out into the Sabo night so the whole district can see Popsy's fortress going up.\n\nOut near the canal as the warehouse burns, the Elite Guards hold their perimeter in tight, disciplined formation—weapons angled out, movements crisp and exact. One guard gives a sharp, deliberate tap of his rifle stock against his chest and a single nod your way before turning back to watch the treeline; pure operational respect for a man who locked down a hot room, spared the kids, put the top targets down clean, and burned the house to the ground.",
+      "choices": [
+        {
+          "label": "Continue to Page 148",
+          "target": "page-148"
+        }
+      ]
     }
   ]
 }
