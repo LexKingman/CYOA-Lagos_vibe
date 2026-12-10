@@ -2,106 +2,169 @@
   {
     "id": "fastest-fingers",
     "name": "FASTEST FINGERS",
-    "node": "page-21"
+    "node": "page-21",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "curiosity-killed-the-cat",
     "name": "CURIOSITY KILLED THE CAT",
-    "node": "page-25"
+    "node": "page-25",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "burner-account",
     "name": "BURNER ACCOUNT",
-    "node": "page-35"
+    "node": "page-35",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "cultural-explorer",
     "name": "CULTURAL EXPLORER",
-    "node": "page-36"
+    "node": "page-36",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-return-ticket",
     "name": "THE RETURN TICKET",
-    "node": "page-51"
+    "node": "page-51",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-kingmaker",
     "name": "THE KINGMAKER",
-    "node": "page-70"
+    "node": "page-70",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-anarchist",
     "name": "THE ANARCHIST",
-    "node": "page-87"
+    "node": "page-87",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-ultimate-survivor",
     "name": "THE ULTIMATE SURVIVOR",
-    "node": "page-95"
+    "node": "page-95",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "no-way-back",
     "name": "No Way Back",
-    "node": "page-124"
+    "node": "page-124",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "cat-and-mouse",
     "name": "CAT AND MOUSE",
-    "node": "page-134"
+    "node": "page-134",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "a-hair-s-breadth",
     "name": "A HAIR’S BREADTH",
-    "node": "page-144"
+    "node": "page-144",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-machiavellian",
     "name": "THE MACHIAVELLIAN",
-    "node": "page-168"
+    "node": "page-168",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "the-glitch",
     "name": "THE GLITCH",
-    "node": "page-175"
+    "node": "page-175",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "usefool-hero",
     "name": "USEFOOL HERO",
-    "node": "page-189"
+    "node": "page-189",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "edge-of-the-blade",
     "name": "EDGE OF THE BLADE",
-    "node": "page-217"
+    "node": "page-217",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "stubborn-to-the-bone",
     "name": "STUBBORN TO THE BONE",
-    "node": "page-227"
+    "node": "page-227",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "brutal-honesty",
     "name": "Brutal Honesty",
-    "node": "page-246"
+    "node": "page-246",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "brain-left-in-the-drafts",
     "name": "Brain Left in the Drafts",
-    "node": "page-287"
+    "node": "page-287",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "into-the-muck",
     "name": "INTO THE MUCK",
-    "node": "page-291"
+    "node": "page-291",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "international-enforcer",
     "name": "International Enforcer",
-    "node": "page-323"
+    "node": "page-323",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   },
   {
     "id": "local-enforcer",
     "name": "Local Enforcer",
-    "node": "page-344"
+    "node": "page-344",
+    "description": "",
+    "image": "",
+    "imageAlt": ""
   }
 ]
