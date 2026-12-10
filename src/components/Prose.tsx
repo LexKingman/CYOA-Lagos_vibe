@@ -87,7 +87,9 @@ export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
 export function SceneHeading({ node, actTitle }: { node: StoryNode; actTitle: string }) {
   return (
     <header className="scene-head">
-      <p className="kicker">{actTitle}</p>
+      <p className="kicker">
+        {node.presentation === "fourth-wall" ? "Fourth-wall interlude" : actTitle}
+      </p>
       <h1 className="scene-title" tabIndex={-1} data-scene-title>
         {node.title}
       </h1>
