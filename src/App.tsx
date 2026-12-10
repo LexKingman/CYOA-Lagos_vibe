@@ -183,6 +183,19 @@ export default function App() {
     pushDepth();
   };
 
+  const continuePage = () => {
+    if (!node?.continuation || !getNode(node.continuation.target)) return;
+    dispatch({ type: "CONTINUE" });
+    pushDepth();
+  };
+
+  const followTerminalLink = () => {
+    const target = node?.terminalLink?.target;
+    if (!target || !getNode(target)) return;
+    dispatch({ type: "TERMINAL_LINK", target });
+    pushDepth();
+  };
+
   const back = () => {
     if (game.history.length <= 1) return;
     if (node?.kind === "gameover" && !privileges) {
@@ -479,6 +492,7 @@ export default function App() {
             privileges={privileges}
             onRewind={rewind}
             onRestart={startNew}
+            onTerminalLink={followTerminalLink}
             onOpenStore={() => {
               setStoreError("A dead end ends the run. Full privileges let you rewind out of one.");
               setSheet("store");
@@ -486,7 +500,10 @@ export default function App() {
             rewindBusy={rewindBusy}
           />
         ) : (
-          <article className="scene" key={game.revision}>
+          <article
+            className={node.presentation ? "scene scene--" + node.presentation : "scene"}
+            key={game.revision}
+          >
             <SceneHeading node={node} actTitle={actTitle(node.act)} />
             {node.media?.image && <PageImage image={node.media.image} />}
             {node.media?.video && <PageVideo video={node.media.video} />}
@@ -498,12 +515,23 @@ export default function App() {
                 nodeId={node.id}
               />
             </div>
-            <div className="choice-block">
-              <p className="choice-prompt">
-                What do you do? <span className="quiet">Press 1–{Math.min(choices.length, 9)}</span>
-              </p>
-              <ChoiceList choices={choices} onChoose={choose} busy={false} />
-            </div>
+            {node.continuation ? (
+              <div className="continue-block">
+                <button type="button" className="continue-button" onClick={continuePage}>
+                  <span>{node.continuation.label ?? "Continue"}</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            ) : choices.length > 0 ? (
+              <div className="choice-block">
+                <p className="choice-prompt">
+                  What do you do? <span className="quiet">Press 1–{Math.min(choices.length, 9)}</span>
+                </p>
+                <ChoiceList choices={choices} onChoose={choose} busy={false} />
+              </div>
+            ) : null}
           </article>
         )}
       </main>
