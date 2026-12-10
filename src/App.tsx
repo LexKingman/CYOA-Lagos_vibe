@@ -19,6 +19,7 @@ import { ChapterBar, HintBulb } from "./components/ChapterBar";
 import { UpdatePrompt, IosHint } from "./components/Pwa";
 import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
+import { AchievementPopup } from "./components/AchievementPopup";
 
 type SheetKind = "store" | "settings" | null;
 
@@ -394,6 +395,7 @@ export default function App() {
         Skip to the story
       </a>
       <UpdatePrompt />
+      <AchievementPopup nodeId={game.nodeId} enabled={started} />
       <header className="topbar">
         <button
           type="button"
