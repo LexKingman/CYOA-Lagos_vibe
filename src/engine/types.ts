@@ -29,6 +29,12 @@ export interface StoryNode {
   title: string;
   text: string;
   choices?: Choice[];
+  /** A page with its own visual treatment, without changing its story text. */
+  presentation?: "fourth-wall" | "epilogue";
+  /** A single linear continuation across manuscript pagination, not a reader choice. */
+  continuation?: { target: string; label?: string };
+  /** A terminal screen can still offer an explicit manuscript restart link. */
+  terminalLink?: { target: string; label: string };
   /** Marks an act opening so the renderer can set a drop cap and act palette. */
   opening?: boolean;
   /** Terminal dead end. Must have no choices. Distinct from a "good" ending. */
@@ -114,6 +120,8 @@ export interface GameState {
 
 export type Action =
   | { type: "CHOOSE"; target: string }
+  | { type: "CONTINUE" }
+  | { type: "TERMINAL_LINK"; target: string }
   | { type: "BACK" }
   | { type: "RESET" }
   /** Privileged chapter jump. Validates the node exists; entitlement is checked by the server. */
