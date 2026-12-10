@@ -918,6 +918,116 @@
 
 /* ---------- Chapter bar ---------- */
 
+/* ---------- Media ---------- */
+
+.media {
+  margin: 0 0 var(--space-6);
+}
+
+.media-image {
+  position: relative;
+  aspect-ratio: var(--ratio, 3 / 2);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.media-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+.image-loading {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--rule) 0%,
+    color-mix(in srgb, var(--rule) 55%, var(--paper)) 50%,
+    var(--rule) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+.image-failed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--paper-raised);
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  text-align: center;
+  padding: var(--space-4);
+}
+
+.image-failed small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  word-break: break-all;
+}
+
+.media-video .video-frame {
+  position: relative;
+  aspect-ratio: var(--ratio, 16 / 9);
+  background: #000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.video-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(20, 16, 12, 0.55);
+  color: #fff;
+  font-size: var(--step--1);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 160ms ease-out;
+}
+
+.video-play:hover {
+  background: rgba(20, 16, 12, 0.72);
+}
+
+/* A sentence that has a sound attached. Marks the spot without being loud. */
+.cue-line {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .chapter-bar {
   display: flex;
   gap: var(--space-1);

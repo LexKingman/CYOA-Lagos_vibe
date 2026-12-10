@@ -117,25 +117,58 @@ requires must be set somewhere, and every chapter in `meta.json` must have an `e
 else derives from the paper, ink, and rule variables, so changing those re-themes the app.
 Light and dark are both defined; readers follow their device unless they have privileges.
 
-## Media (not built yet)
+## Media
 
-The story format has no image, video, or audio fields today, so adding files will not show
-them. When it is built, the intended shape is a `media` object per node:
+Each page can carry an image, a video, and sound cues. Files live under `public/media/` and
+are referenced by absolute path. The build checks every reference with
+`node scripts/check-media.mjs` and fails if a file is missing or a cue points at a paragraph
+that does not exist.
 
 ```json
 {
   "media": {
-    "image": { "src": "/media/act1/road.jpg", "alt": "A lantern on a post", "caption": "The road in." },
-    "video": { "src": "/media/act1/river.mp4", "poster": "/media/act1/river.jpg", "muted": true, "loop": true },
-    "audio": [{ "after": 2, "src": "/media/act1/rain.mp3" }]
+    "image": {
+      "src": "/media/demo/arrival-hall.png",
+      "alt": "A dusk terminal window at Lagos airport.",
+      "caption": "MMIA arrivals, 4:30 PM.",
+      "aspect": "3 / 2"
+    },
+    "video": {
+      "src": "/media/act1/river.mp4",
+      "poster": "/media/act1/river.png",
+      "caption": "The lagoon at night.",
+      "aspect": "16 / 9"
+    },
+    "audio": [
+      { "src": "/media/demo/arrival-hall.wav", "paragraph": 1, "sentence": 0, "volume": 0.7 }
+    ]
   }
 }
 ```
 
-`after` is the paragraph index the sound starts on, counting from zero. Guidance for when
-you supply files: images around 150 KB at 1600 px wide, video under 3 MB and muted, audio
-under 100 KB, all with captions and alt text. Video should be tap to play, because mobile
-browsers block autoplay.
+### Sound cues
+
+A cue is anchored to a **sentence**, not a timestamp, so it survives reflow and different
+screen sizes.
+
+- `paragraph` is the paragraph index, counting from zero. Paragraphs are separated by a blank
+  line in `text`.
+- `sentence` is the sentence index inside that paragraph, also from zero. Omit it to fire
+  when the whole paragraph is on screen.
+- `delay` adds seconds after the sentence is reached.
+- `volume` is 0 to 1.
+- `once` defaults to true, so a cue plays the first time the line is seen on that page and not
+  again when it scrolls back. Set `false` to replay on every pass.
+
+Sound is on by default. Browsers block audio until the reader touches the page, so the first
+tap or keypress unlocks it; cues before that are skipped rather than played late. There is a
+mute button in the toolbar, and the choice is remembered.
+
+### File guidance
+
+Images around 150 KB at 1600 px wide, video under 3 MB, audio under 100 KB. Images and audio
+are precached for offline play; video is not, and plays on demand. Video is always muted and
+tap to play, because mobile browsers block autoplay.
 
 ## Payments
 

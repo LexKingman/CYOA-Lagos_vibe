@@ -1,15 +1,37 @@
 import { useEffect, useRef } from "react";
-import type { StoryNode, Choice } from "../engine/types";
+import type { StoryNode, Choice, AudioCue } from "../engine/types";
+import { CueParagraph } from "./Media";
 
-export function Paragraphs({ text, dropCap }: { text: string; dropCap: boolean }) {
+export function Paragraphs({
+  text,
+  dropCap,
+  cues = [],
+  nodeId = ""
+}: {
+  text: string;
+  dropCap: boolean;
+  cues?: AudioCue[];
+  nodeId?: string;
+}) {
   const paras = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   return (
     <>
-      {paras.map((p, i) => (
-        <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
-          {p}
-        </p>
-      ))}
+      {paras.map((p, i) =>
+        cues.length ? (
+          <CueParagraph
+            key={i}
+            text={p}
+            paragraphIndex={i}
+            cues={cues}
+            dropCap={dropCap && i === 0}
+            nodeId={nodeId}
+          />
+        ) : (
+          <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
+            {p}
+          </p>
+        )
+      )}
     </>
   );
 }

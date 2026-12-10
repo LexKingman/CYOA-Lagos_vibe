@@ -17,6 +17,8 @@ import { Terminal } from "./components/Terminal";
 import { StoreSheet, SettingsSheet } from "./components/Sheets";
 import { ChapterBar, HintBulb } from "./components/ChapterBar";
 import { UpdatePrompt, IosHint } from "./components/Pwa";
+import { PageImage, PageVideo } from "./components/Media";
+import { audio, installAudioUnlock } from "./lib/audio";
 
 type SheetKind = "store" | "settings" | null;
 
@@ -53,11 +55,32 @@ export default function App() {
   const [rewindBusy, setRewindBusy] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
+  const [muted, setMuted] = useState(audio.isMuted());
+  const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
 
   const depth = useRef(0);
   const lastRevision = useRef(game.revision);
   const saved = useRef<SaveRecord | null>(loadSave());
   const privileges = ent?.privileges ?? false;
+
+  /* Audio needs one real gesture before it may play. */
+  useEffect(() => installAudioUnlock(), []);
+
+  useEffect(() => {
+    if (soundUnlocked) return;
+    const check = setInterval(() => {
+      if (audio.isUnlocked()) {
+        setSoundUnlocked(true);
+        clearInterval(check);
+      }
+    }, 400);
+    return () => clearInterval(check);
+  }, [soundUnlocked]);
+
+  /* Leaving a page silences whatever was playing from it. */
+  useEffect(() => {
+    audio.stopAll();
+  }, [game.nodeId]);
 
   useEffect(() => {
     let live = true;
@@ -382,6 +405,29 @@ export default function App() {
             onLocked={() => setSheet("store")}
           />
         )}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={muted ? "Turn sound on" : "Turn sound off"}
+          aria-pressed={!muted}
+          onClick={() => {
+            const next = !muted;
+            audio.setMuted(next);
+            setMuted(next);
+          }}
+        >
+          {muted ? (
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M4 8h2.5L10 5v10L6.5 12H4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M13 7.5l4 5M17 7.5l-4 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M4 8h2.5L10 5v10L6.5 12H4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M13 7a4 4 0 0 1 0 6M15.5 5a7 7 0 0 1 0 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            </svg>
+          )}
+        </button>
         <button type="button" className="icon-btn" onClick={() => setSheet("store")}>
           Support
         </button>
@@ -442,8 +488,15 @@ export default function App() {
         ) : (
           <article className="scene" key={game.revision}>
             <SceneHeading node={node} actTitle={actTitle(node.act)} />
+            {node.media?.image && <PageImage image={node.media.image} />}
+            {node.media?.video && <PageVideo video={node.media.video} />}
             <div className="prose">
-              <Paragraphs text={node.text} dropCap={Boolean(node.opening)} />
+              <Paragraphs
+                text={node.text}
+                dropCap={Boolean(node.opening)}
+                cues={node.media?.audio ?? []}
+                nodeId={node.id}
+              />
             </div>
             <div className="choice-block">
               <p className="choice-prompt">

@@ -27,7 +27,9 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2,json}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,jpeg,webp,avif,mp3,m4a,ogg,wav,woff2,json}"],
+        // Video is never precached: it is large and is played on demand.
+        globIgnores: ["**/*.mp4", "**/*.webm", "**/*.mov"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         // Whole story, hints included, is precached: full offline play.

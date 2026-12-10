@@ -19,7 +19,22 @@
           "label": "Look for a different exit. Avoid the crowd entirely and head toward the \"Staff Only\" door you spotted",
           "target": "page-15"
         }
-      ]
+      ],
+      "media": {
+        "image": {
+          "src": "/media/demo/arrival-hall.png",
+          "alt": "A dusk terminal window at Lagos airport, silhouetted travellers waiting below.",
+          "caption": "MMIA arrivals, 4:30 PM."
+        },
+        "audio": [
+          {
+            "src": "/media/demo/arrival-hall.wav",
+            "paragraph": 1,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-3",

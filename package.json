@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "node server/dev.mjs",
-    "build": "npm run lint:story && node scripts/build-story.mjs && tsc --noEmit && vite build",
+    "build": "npm run lint:story && node scripts/build-story.mjs && node scripts/check-media.mjs && tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "test": "node --test src/engine/reducer.test.ts",
     "lint:story": "node scripts/lint-story.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "import:story": "node scripts/import-manuscript.mjs",
+    "check:media": "node scripts/check-media.mjs"
   },
   "dependencies": {
     "@fontsource/source-serif-4": "^5.2.5",

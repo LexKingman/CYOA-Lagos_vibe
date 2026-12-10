@@ -39,6 +39,46 @@ export interface StoryNode {
   onEnter?: Effect[];
   /** A nudge for the hint bulb. Free readers never see it; owners can reveal it. */
   hint?: string;
+  /** Optional image, video and sound for this page. */
+  media?: NodeMedia;
+}
+
+export interface MediaImage {
+  src: string;
+  alt: string;
+  caption?: string;
+  /** Width / height. Defaults to 3/2 so nothing jumps while it loads. */
+  aspect?: string;
+}
+
+export interface MediaVideo {
+  src: string;
+  poster?: string;
+  caption?: string;
+  aspect?: string;
+  loop?: boolean;
+}
+
+/**
+ * A sound cue. `sentence` is how many sentences into the paragraph the sound
+ * starts, so cues survive reflow and different screen sizes. Falls back to the
+ * whole paragraph entering view when `sentence` is absent.
+ */
+export interface AudioCue {
+  src: string;
+  paragraph: number;
+  sentence?: number;
+  /** Seconds to wait after the sentence is reached. */
+  delay?: number;
+  volume?: number;
+  /** Play once per visit rather than every time the line scrolls back. Default true. */
+  once?: boolean;
+}
+
+export interface NodeMedia {
+  image?: MediaImage;
+  video?: MediaVideo;
+  audio?: AudioCue[];
 }
 
 export interface Act {
