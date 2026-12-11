@@ -104,7 +104,7 @@ async function checkFile(src, kind, max) {
 }
 
 const sentencesIn = (paragraph) =>
-  (paragraph.match(/[^.!?…]+[.!?…]+["'”’)]*\\s*|[^.!?…]+$/g) ?? [paragraph])
+  (paragraph.match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) ?? [paragraph])
     .filter((sentence) => sentence.trim()).length;
 
 for (const node of nodes) {
