@@ -236,10 +236,8 @@ Do not mark a task complete merely because code was committed; record whether it
 ### Outstanding: story and manuscript
 
 - [x] Add the 11 passages previously tracked as awaiting pages (10, 36, 134, 141, 167, 213, 283, 323, 330, 338, and 344) to the story source. All 11 are present and reachable in the current graph; editorial verification against the latest manuscript remains part of the full manuscript audit.
-- [ ] Reconcile every imported page, title, paragraph, choice label, and destination against
-  the latest manuscript. The importer is a starting point, not proof that extraction is exact.
-- [ ] Audit the complete branching graph for missing bridges, incorrect destinations,
-  unreachable passages, unintended dead ends, and loops that prevent sensible progression.
+- [ ] Complete page-by-page editorial reconciliation against the V6 manuscript. A first comparison is documented in `docs/manuscript-reconciliation-v6.md`; all 205 source passages are present, four generic titles and the Page 54 continuation were corrected, and route/text differences requiring author confirmation are listed.
+- [ ] Confirm the V6 route differences on Pages 51, 75, and 97, plus the purpose and destinations of application-added pages 52, 346, 348, 350, 352, and 353. See `docs/manuscript-reconciliation-v6.md`.
 - [ ] Confirm all endings, GAME OVER states, epilogues, and special reading-order exceptions
   against the manuscript. Preserve the Page 10 fourth-wall sequence and the Page 166 → 167
   direct continuation.
