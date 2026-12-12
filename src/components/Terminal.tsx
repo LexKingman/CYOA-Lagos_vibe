@@ -1,5 +1,6 @@
 import type { StoryNode } from "../engine/types";
 import { storyMeta } from "../story";
+import { renderInlineText } from "../lib/inlineText";
 
 export function Terminal({
   node,
@@ -37,13 +38,13 @@ export function Terminal({
       <div className="terminal-inner" key={node.id}>
         <p className="kicker">{epilogue ? "Epilogue" : gameover ? "A dead end" : "An ending"}</p>
         <h1 className="terminal-title" tabIndex={-1} data-scene-title>
-          {node.title}
+          {renderInlineText(node.title)}
         </h1>
         {node.epitaph && <p className="epitaph">{node.epitaph}</p>}
         <div className="terminal-prose">
           {node.text.split(/\n\s*\n/).map((p, i) => (
             <p key={i} className="para">
-              {p.trim()}
+              {renderInlineText(p.trim())}
             </p>
           ))}
         </div>
