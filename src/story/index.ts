@@ -14,7 +14,8 @@ export async function bootStory(): Promise<void> {
   if (booted) return;
   const acts = await Promise.all(
     storyMeta.acts.map(async (act) => {
-      const res = await fetch(`/story/${act.id}.json`, { cache: "no-cache" });
+      const storyFile = act.file ?? `${act.id}.json`;
+      const res = await fetch(`/story/${storyFile}`, { cache: "no-cache" });
       if (!res.ok) throw new Error(`Story failed to load (${res.status})`);
       return (await res.json()) as { nodes: StoryNode[] };
     })
