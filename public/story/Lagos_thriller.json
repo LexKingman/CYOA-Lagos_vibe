@@ -199,6 +199,7 @@
       "act": "act-1",
       "title": "THE CONTROLLED DESCENT",
       "text": "You hit the ground, retrieve your bag, and move. You don't look back. Behind you, the faint sound of your hotel room door being forced open drifts down into the alley, followed by muffled shouts of frustration. You are already a ghost in the dark, weaving through the labyrinth of backstreets.\n\nThe mission has barely begun, and you’re already off the grid. You need to decide how \"clean\" you want this mission to stay.\n\nWhat is your next move?\n\n[The Ghosting]: The Agency site feels like a cage. You head for the neon-lit chaos of a crowded district to lose any tail. You need a place where no one asks for ID—a \"pay-by-hour\" motel where the music is loud enough to drown out your thoughts. (Go to",
+      "hint": "Both good choices, different storyline. Follow your mind"
       "choices": [
         {
           "label": "The Safe House: Follow the protocol. Head for the pre-arranged Agency \"Cold Site\" in Victoria Island. It’s a fortified luxury apartment where Chidi should be waiting with a fresh briefing",
@@ -227,6 +228,7 @@
       "act": "act-1",
       "title": "THE ROADSIDE WAIT",
       "text": "You decide to walk. You think getting away from the terminal will give you leverage. But at 8:30 PM, the \"Outer Marina\" road is a ghost stretch of asphalt and broken streetlights.\n\nYou’ve been standing here for forty minutes. Your shirt is soaked. Every time a car slows down, you realize it’s not a taxi—it’s just people looking at the \"Fine boy” with the expensive bag. You're a beacon in the dark.\n\nFinally, a battered car with no Taxi markings pulls up. The driver looks at you, then at the time. \"Oga, nowhere safe for this time o. I go carry you, but you go pay me well. Fifty thousand Naira. Take am or leave am.\"\n\nIt's definitely an overprice—about ten times the actual rate.\n\nWhat is your move?",
+      "hint": "Omoo OYO lowa o, you're on your own o"
       "choices": [
         {
           "label": "Pay the \"Tax\": You're tired, it's dark, and you're vulnerable. Pay the man and just get to your hotel",
@@ -256,6 +258,7 @@
       "act": "act-1",
       "title": "THE HUSTLER'S HANDSHAKE",
       "text": "\"Big man?? As how na… me I no just wan give that mumu officer shishi ni. The guy dey craze jor.\" You responded.\n\nThe tension in the Danfo snaps like a dry twig. For a heartbeat, the man in the singlet just stares at you, processing the Pidgin rolling off your tongue. Then, his face splits into a wide, gap-toothed grin. He slaps his thigh and lets out a loud bark of a laugh.\n\n\"Ha-yee! Omo, see this American boy o!\" he shouts to the rest of the bus. \"He looks like 'whiteyy' but his heart na confam Naija! You hear am? The guy dey craze jor!\"\n\nA wave of relaxation washes over the cramped space. The woman with the fish basins nods at you approvingly. The conductor, still hanging off the door, looks your way and grins a bit. By speaking the language of the struggle, you’ve stopped being a \"target\" and started being a \"traveler.\"\n\nThe man in the singlet moves over, giving you a few more inches of precious space on the wooden bench. \"My name na Sunday,\" he says, his voice lowering to a friendly tone. \"Listen, my bro—I fit call you my bro, ba? As you no gree give that officer shishi, you don turn my person. But no carry that your bag for hand like that for Oshodi bus stop o. Hold am for chest, hold am tight like say your life dey inside. Lagos night no dey look face.\"\n\nSunday starts telling you about the \"Agberos\" (street lords) at the next stop and which side of the road to stand on to find a safe \"Keke\" (tricycle) to your final destination. You’re exhausted, but your ears are open. This isn't the data you found in the Agency files; this is the real-time pulse of the city.\n\nBy the time the bus jolts to a stop at a chaotic, neon-lit junction, Sunday leans in one last time, keeping his voice low over the rumble of the engine. \"You're heading to the mainland, right? Watch yourself out there tonight, boys dey para o. You gats man up.\"\n\nWhat is your move?",
+      "hint": "It pays to be nice. You should try it sometime"
       "choices": [
         {
           "label": "Thank and Exit: Thank Sunday, take his advice, and grip your bag to your chest as you step out into the madness of the Oshodi night",
@@ -289,6 +292,7 @@
       "act": "act-1",
       "title": "THE FORMAL REPLY",
       "text": "\"It’s for my own security,\" you say, keeping your posture stiff. Your voice carries that unmistakable \"Yankee\" clarity, echoing off the rusted metal roof of the bus. \"I prefer to stay with the people rather than be isolated in a private car. It’s a matter of tactical visibility.\"\n\nThe man in the singlet blinks, then looks at the woman with the fish basin. A few people at the front of the bus turn around to stare. The word \"tactical\" hangs in the air like a bad smell.\n\n\"Taktical visibility?\" the man repeats, his voice flat. He lets out a short, mocking hiss. \"Oga, you dey speak grammar like say you be Governor but you dey sit for inside Danfo… Oya na\".\n\nThe little warmth in the bus evaporates. You’ve just confirmed their suspicion: you’re a tourist playing at being \"local.\" To them, you aren't a brother; you’re an anthropologist observing them from behind a glass wall.\n\nThe conductor mutters something in Yoruba to the driver. You didn’t hear much but you did pick the words ‘bole nibeyen’ and ‘’jade’ and then the bus began to slow down in a dark, poorly lit stretch of the road, far from the main junction.\n\n\"Bobo americana yi,\" the conductor calls out, gesturing to the door. \"Your 'tactical' stop don reach. Comedown.\"\n\nThis isn't your stop. Doesn’t look anything close to it.\n\nWhat do you do?\n\n[Exit quietly:] Don't make it worse. Get out and figure out where the hell you are. (Go to",
+      "hint": "Different outcomes actually, but you might be better off arguing here. Just this once"
       "choices": [
         {
           "label": "Argue the point: \"This isn't Oshodi. I paid for the full trip",
@@ -317,6 +321,7 @@
       "act": "act-1",
       "title": "THE QUICK DRAW",
       "text": "Your training takes over. It’s a blur of motion that you’ve practiced ten thousand times in the Langley basement. You pivot, your elbow connecting with the guard’s throat, and before the Beretta can even slip from his hand, you’ve caught it. In one fluid motion, you are behind Danfuga. You wrap your left arm around his throat and press the cold muzzle of the Beretta into the soft skin just beneath his jawline.\n\n\"Nobody moves!\" you bark. \"Tell them to drop the guns, Chief, or we both find out what the afterlife looks like.\"\n\nThe room doesn't explode into chaos. There is no shouting. Instead, there is a heavy, terrifying silence. The elite guards don't drop their weapons. In fact, they don't even look at you. They look at Danfuga. Suddenly, a dozen guns are pointed at you and Danfuga. You hear the synchronized clack-clack of safeties being flipped off. Danfuga doesn't even flinch. He smells like expensive cologne and power. He lets out a small, disappointed sigh.\n\n\"Toby,\" he says softly, his voice vibrating against your arm. \"This is Nigeria. Do you think you can escape? If you pull that trigger, they will kill you, then they will kill your family in America, and then they will go guns blazing against the Agency. It’s still the same result, just more bloodshed\"\n\nYou feel the sweat stinging your eyes. Your finger is tight on the trigger. You realize your mistake: you thought he was a hostage. He’s a god in this compound.\n\nWhat is your move?",
+      "hint": "No retreat. No surrender"
       "choices": [
         {
           "label": "Lower the Gun: Hopefully he sees the warrior spirit in you",
@@ -333,6 +338,7 @@
       "act": "act-1",
       "title": "THE INFORMANT’S BONUS",
       "text": "The official pockets the extra 3,000 Naira with a slick, practiced motion. His posture relaxes, and for a moment, he looks at you with something resembling genuine pity.\n\n\"Because you be 'correct' person, make I give you small gist,\" he says, leaning over his desk. \"This your American energy... it dey attract the wrong kind of flies. No follow any man wey carry sign for outside. Those sign-board people, many of them no be who they say they be. Dem dey pick people for 'Order from Above,' you dig?\"\n\nHe taps the side of his nose. \"If you want reach where you dey go safely, carry your phone, book Bolt. If the car no get app, no enter. Lagos night get teeth.\"\n\nHe pushes your passport back across the scratched counter. \"Safe journey, Omo-Yankee.\"\n\nWhat is your move?\n\n[Follow the Advice]: Head to the designated ride-share zone and book a Bolt. It’s tracked, it’s digital, and it’s the safest play.Though, how long would you have to wait?\n\n[The Tactical Gamble]: You’ve seen a yellow-shirted driver waiting by a battered Toyota. He doesn't have a sign, and he looks like a simple freelancer. You’re a trained operative; you can handle a local cab, and it’s faster than waiting for an app.",
+      "hint": "For an easy storyline, follow the instruction"
       "choices": [
         {
           "label": "Continue to page 13",
