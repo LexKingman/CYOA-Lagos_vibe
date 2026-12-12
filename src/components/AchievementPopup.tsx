@@ -73,7 +73,7 @@ async function makeAchievementImage(achievement: Achievement): Promise<Blob> {
   }
   if (line) context.fillText(line, 540, y);
 
-  const description = achievement.description?.trim() || "A milestone in your journey through Lagos.";
+  const description = (achievement.description?.replace(/<\/?em>/g, "").trim()) || "A milestone in your journey through Lagos.";
   context.fillStyle = "#c8c5bd";
   context.font = "32px Arial, sans-serif";
   const descriptionWords = description.split(/\s+/);
@@ -150,7 +150,8 @@ export function AchievementPopup({ nodeId, enabled }: { nodeId: string; enabled:
 
   const share = async () => {
     if (!current) return;
-    const text = `I unlocked "${current.name}" in Lagos! ${current.description ?? ""}`.trim();
+    const description = current.description?.replace(/<\/?em>/g, "") ?? "";
+    const text = `I unlocked "${current.name}" in Lagos! ${description}`.trim();
     try {
       const blob = await makeAchievementImage(current);
       const file = new File([blob], `achievement-${current.id}.png`, { type: "image/png" });
