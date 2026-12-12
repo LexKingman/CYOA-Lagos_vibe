@@ -1,7 +1,7 @@
 {
   "repository": "LexKingman/CYOA-Lagos_vibe",
   "target_branch": "review/codex-work",
-  "suggested_directory": "public/media/achievements/",
+  "suggested_directory": "public/media/achievement/",
   "images": [
     {
       "achievement_id": "fastest-fingers",
@@ -74,7 +74,7 @@
       "original_upload": "IMG_0213.jpeg"
     },
     {
-      "achievement_id": "a-hairs-breadth",
+      "achievement_id": "a-hair-s-breadth",
       "filename": "a-hairs-breadth.jpeg",
       "original_upload": "IMG_0214.jpeg"
     },
