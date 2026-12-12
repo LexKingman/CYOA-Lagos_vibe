@@ -92,6 +92,8 @@ export interface Act {
   title: string;
   /** First node of the act, used by the privileged chapter bar. */
   entry: string;
+  /** Actual public JSON filename; falls back to the act id when omitted. */
+  file?: string;
 }
 
 export interface Story {
