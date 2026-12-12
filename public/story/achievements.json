@@ -3,7 +3,7 @@
     "id": "fastest-fingers",
     "name": "FASTEST FINGERS",
     "node": "page-21",
-    "description": "You managed to die before even leaving the airport grounds. Maybe research isn't everything. Olodo.",
+    "description": "<em>You managed to die before even leaving the airport grounds. Maybe research isn't everything. Olodo.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -19,7 +19,7 @@
     "id": "burner-account",
     "name": "BURNER ACCOUNT",
     "node": "page-35",
-    "description": "",
+    "description": "<em>You successfully went undercover by leaning into the danger. Now, let's see if you can get out.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -27,7 +27,7 @@
     "id": "cultural-explorer",
     "name": "CULTURAL EXPLORER",
     "node": "page-36",
-    "description": "",
+    "description": "<em>You prioritized human connection over protocol and learned that in Lagos, everything—even comfort—has a price. Alagbere oshi. GTF up and do your work.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -43,7 +43,7 @@
     "id": "the-kingmaker",
     "name": "THE KINGMAKER",
     "node": "page-70",
-    "description": "",
+    "description": "<em>You didn't just survive the Agency; you bankrolled their replacement. By choosing to fund the resistance, you have ensured that the Nation will burn for years to come—but this time, it will burn on your terms. Whose body will burn?? You’ll just have to find out.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -51,7 +51,7 @@
     "id": "the-anarchist",
     "name": "THE ANARCHIST",
     "node": "page-87",
-    "description": "",
+    "description": "<em>You chose the fire. By destroying the Sundown funds, you’ve crippled the Agency's regional power, but you’ve also ensured that you have no place left to hide. You are a ghost in a world you just set ablaze.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -59,7 +59,7 @@
     "id": "the-ultimate-survivor",
     "name": "THE ULTIMATE SURVIVOR",
     "node": "page-95",
-    "description": "",
+    "description": "<em>You played the Agency, the rebels, and the politicians against each other and walked away with the pot. You didn't save the world, but you saved yourself. In the end, you were the only 'Asset' that mattered.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -67,7 +67,7 @@
     "id": "no-way-back",
     "name": "No Way Back",
     "node": "page-124",
-    "description": "",
+    "description": "<em>If you are seen walking besides a snake.. You deserve to be killed; a million times before the snake</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -75,7 +75,7 @@
     "id": "cat-and-mouse",
     "name": "CAT AND MOUSE",
     "node": "page-134",
-    "description": "",
+    "description": "<em>Your old life went up in smoke, and now the real game begins—two weeks, six months, or forever, until Danfuga is in the ground.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -83,7 +83,7 @@
     "id": "a-hair-s-breadth",
     "name": "A HAIR’S BREADTH",
     "node": "page-144",
-    "description": "",
+    "description": "<em>One inch off the mark is all it takes to turn a clean assassination into your own funeral. Eeyah, pele.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -91,7 +91,7 @@
     "id": "the-machiavellian",
     "name": "THE MACHIAVELLIAN",
     "node": "page-168",
-    "description": "",
+    "description": "<em>You didn't just break the machine; you used a friend as fuel to keep it burning. You are no longer a victim of the Agency’s logic—you are its master. Agba odaju</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -99,7 +99,7 @@
     "id": "the-glitch",
     "name": "THE GLITCH",
     "node": "page-175",
-    "description": "",
+    "description": "<em>You didn't survive the mission, but you ensured the mission survived you. You died a traitor to the Agency, but a hero to the truth.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -107,7 +107,7 @@
     "id": "usefool-hero",
     "name": "USEFOOL HERO",
     "node": "page-189",
-    "description": "",
+    "description": "<em>You did exactly what you were asked. You were the perfect weapon. And because you never asked 'why,' you'll never know what may have been.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -115,7 +115,7 @@
     "id": "edge-of-the-blade",
     "name": "EDGE OF THE BLADE",
     "node": "page-217",
-    "description": "",
+    "description": "<em>Precision and speed keep you alive; cruelty and blind spots get you killed. When you trade clean execution for sadism and leave an angle unchecked, the room bites back</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -131,7 +131,7 @@
     "id": "brutal-honesty",
     "name": "Brutal Honesty",
     "node": "page-246",
-    "description": "",
+    "description": "<em>Told the truth to the wrong people in the wrong yard—and got a free lesson in why honesty isn't always the best play.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -139,7 +139,7 @@
     "id": "brain-left-in-the-drafts",
     "name": "Brain Left in the Drafts",
     "node": "page-287",
-    "description": "",
+    "description": "<em>Zero evidence of a virus, zero exit strategy, and a masterclass in not thinking a single step ahead</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -147,7 +147,7 @@
     "id": "into-the-muck",
     "name": "INTO THE MUCK",
     "node": "page-291",
-    "description": "",
+    "description": "<em>Congratulations, Sherlock—nobody asked you to come out here, and look where snooping got you</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -155,7 +155,7 @@
     "id": "international-enforcer",
     "name": "International Enforcer",
     "node": "page-323",
-    "description": "",
+    "description": "<em>You didn’t expose the machine. You just got hired to oil it from air-conditioned comfort.</em>",
     "image": "",
     "imageAlt": ""
   },
@@ -163,7 +163,7 @@
     "id": "local-enforcer",
     "name": "Local Enforcer",
     "node": "page-344",
-    "description": "",
+    "description": "<em>You fought a corrupt empire just to become its unpaid Lagos branch manager.. without pension o! Kai 🤦🏽‍♂️</em>",
     "image": "",
     "imageAlt": ""
   }
