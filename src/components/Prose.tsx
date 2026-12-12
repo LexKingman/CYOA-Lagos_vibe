@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { StoryNode, Choice, AudioCue } from "../engine/types";
 import { CueParagraph } from "./Media";
+import { renderInlineText } from "../lib/inlineText";
 
 export function Paragraphs({
   text,
@@ -28,7 +29,7 @@ export function Paragraphs({
           />
         ) : (
           <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
-            {p}
+            {renderInlineText(p)}
           </p>
         )
       )}
@@ -49,7 +50,6 @@ export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // Never take a choice while a dialog (saves, market, settings) is open.
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const n = Number(e.key);
       if (!Number.isInteger(n) || n < 1 || n > choices.length) return;
@@ -73,7 +73,7 @@ export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
             <span className="choice-key" aria-hidden="true">
               {i + 1}
             </span>
-            <span className="choice-label">{c.label}</span>
+            <span className="choice-label">{renderInlineText(c.label)}</span>
             <svg className="choice-arrow" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -91,7 +91,7 @@ export function SceneHeading({ node, actTitle }: { node: StoryNode; actTitle: st
         {node.presentation === "fourth-wall" ? "Fourth-wall interlude" : actTitle}
       </p>
       <h1 className="scene-title" tabIndex={-1} data-scene-title>
-        {node.title}
+        {renderInlineText(node.title)}
       </h1>
     </header>
   );
