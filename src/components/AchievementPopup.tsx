@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { renderInlineText } from "../lib/inlineText";
 
 interface Achievement {
   id: string;
@@ -182,7 +183,7 @@ export function AchievementPopup({ nodeId, enabled }: { nodeId: string; enabled:
         )}
         <h2 id="achievement-title">{current.name}</h2>
         <p className="achievement-description">
-          {current.description?.trim() || "You have unlocked a new achievement in Lagos."}
+          {current.description?.trim() ? renderInlineText(current.description) : "You have unlocked a new achievement in Lagos."}
         </p>
         {message && <p className="achievement-message" role="status">{message}</p>}
         <div className="achievement-actions">
