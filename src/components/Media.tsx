@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import type { AudioCue, MediaImage, MediaVideo } from "../engine/types";
 import { audio, splitSentences } from "../lib/audio";
 import { StoryImage } from "./StoryImage";
+import { renderInlineText } from "../lib/inlineText";
 
 export function PageImage({ image }: { image: MediaImage }) {
   const ratio = image.aspect ?? "3 / 2";
   return (
     <figure className="media media-image" style={{ "--ratio": ratio } as React.CSSProperties}>
       <StoryImage src={image.src} alt={image.alt} />
-      {image.caption && <figcaption>{image.caption}</figcaption>}
+      {image.caption && <figcaption>{renderInlineText(image.caption)}</figcaption>}
     </figure>
   );
 }
@@ -47,15 +48,12 @@ export function PageVideo({ video }: { video: MediaVideo }) {
           </button>
         )}
       </div>
-      {video.caption && <figcaption>{video.caption}</figcaption>}
+      {video.caption && <figcaption>{renderInlineText(video.caption)}</figcaption>}
     </figure>
   );
 }
 
-/**
- * Renders a paragraph split into sentences so a sound can be cued to a line.
- * `paragraphIndex` and the cue list are the contract with the story JSON.
- */
+/** Renders paragraph sentences while preserving the manuscript's inline emphasis. */
 export function CueParagraph({
   text,
   paragraphIndex,
@@ -73,12 +71,9 @@ export function CueParagraph({
   const sentences = mine.length ? splitSentences(text) : null;
 
   if (!sentences) {
-    return (
-      <p className={dropCap ? "para drop-cap" : "para"}>{text}</p>
-    );
+    return <p className={dropCap ? "para drop-cap" : "para"}>{renderInlineText(text)}</p>;
   }
 
-  // Preload this paragraph's cue files as soon as the page renders.
   for (const cue of mine) audio.preload(cue.src);
 
   return (
@@ -88,7 +83,7 @@ export function CueParagraph({
         return cue ? (
           <CueSentence key={i} text={sentence} cue={cue} nodeId={nodeId} sentenceIndex={i} />
         ) : (
-          <span key={i}>{sentence} </span>
+          <span key={i}>{renderInlineText(sentence)} </span>
         );
       })}
     </p>
@@ -122,7 +117,6 @@ function CueSentence({
           void audio.play(cue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
         }
       },
-      // Fire when the line is properly on screen, not at the first pixel.
       { threshold: 0.85, rootMargin: "0px 0px -10% 0px" }
     );
     observer.observe(el);
@@ -131,7 +125,7 @@ function CueSentence({
 
   return (
     <span ref={ref} className="cue-line" title="Sound cue">
-      {text}{" "}
+      {renderInlineText(text)}{" "}
     </span>
   );
 }
