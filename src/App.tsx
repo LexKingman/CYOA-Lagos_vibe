@@ -98,7 +98,7 @@ export default function App() {
   const choices = useMemo(() => offeredChoices(game, ctx), [game]);
   const currentAct = node?.act;
 
-  /* Theme: only readers with privileges may change it; everyone else follows the device. */
+  /* Theme: readers without privileges use the dark default; full privileges unlock theme selection. */
   useEffect(() => {
     const root = document.documentElement;
     const effective = privileges ? prefs.theme : "dark";
