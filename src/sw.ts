@@ -27,6 +27,9 @@ registerRoute(
     networkTimeoutSeconds: 5,
     plugins: [
       {
+        // Bypass the browser's HTTP cache so an online request reaches Cloudflare.
+        requestWillFetch: async ({ request }) =>
+          new Request(request, { cache: "reload" }),
         async handlerDidError({ request }) {
           const precached = await matchPrecache(request);
           if (precached) return precached;
