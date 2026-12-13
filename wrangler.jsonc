@@ -8,5 +8,13 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "of-kin-and-gold-db2",
+      "database_id": "c4f1df23-33b6-4cf4-be2b-403bfdcecca1",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
