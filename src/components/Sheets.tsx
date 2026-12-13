@@ -235,10 +235,10 @@ export function SettingsSheet({
   onReduceMotion,
   onClose
 }: {
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark" | "system" | "cia";
   reduceMotion: boolean;
   privileges: boolean;
-  onTheme: (t: "light" | "dark" | "system") => void;
+  onTheme: (t: "light" | "dark" | "system" | "cia") => void;
   onReduceMotion: (v: boolean) => void;
   onClose: () => void;
 }) {
@@ -247,7 +247,7 @@ export function SettingsSheet({
       <fieldset className="setting-group">
         <legend>Appearance</legend>
         <div className={privileges ? "seg" : "seg seg--locked"} role="group" aria-label="Theme">
-          {(["light", "dark", "system"] as const).map((t) => (
+          {(["light", "dark", "system", "cia"] as const).map((t) => (
             <button
               key={t}
               type="button"
@@ -256,7 +256,7 @@ export function SettingsSheet({
               disabled={!privileges}
               onClick={() => onTheme(t)}
             >
-              {t[0].toUpperCase() + t.slice(1)}
+              {t === "cia" ? "CIA Template" : t[0].toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>
