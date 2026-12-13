@@ -1,0 +1,112 @@
+{
+  "repository": "LexKingman/CYOA-Lagos_vibe",
+  "target_branch": "review/codex-work",
+  "suggested_directory": "public/media/achievement/",
+  "images": [
+    {
+      "achievement_id": "fastest-fingers",
+      "filename": "fastest-fingers.jpeg",
+      "original_upload": "IMG_0199.jpeg"
+    },
+    {
+      "achievement_id": "burner-account",
+      "filename": "burner-account.jpeg",
+      "original_upload": "IMG_0200.jpeg"
+    },
+    {
+      "achievement_id": "curiosity-killed-the-cat",
+      "filename": "curiosity-killed-the-cat.jpeg",
+      "original_upload": "IMG_0201.jpeg"
+    },
+    {
+      "achievement_id": "brain-left-in-the-drafts",
+      "filename": "brain-left-in-the-drafts.jpeg",
+      "original_upload": "IMG_5338.jpeg"
+    },
+    {
+      "achievement_id": "into-the-muck",
+      "filename": "into-the-muck.jpeg",
+      "original_upload": "IMG_5339.jpeg"
+    },
+    {
+      "achievement_id": "international-enforcer",
+      "filename": "international-enforcer.jpeg",
+      "original_upload": "IMG_5340.jpeg"
+    },
+    {
+      "achievement_id": "local-enforcer",
+      "filename": "local-enforcer.jpeg",
+      "original_upload": "IMG_5341.jpeg"
+    },
+    {
+      "achievement_id": "cultural-explorer",
+      "filename": "cultural-explorer.jpeg",
+      "original_upload": "IMG_0207.jpeg"
+    },
+    {
+      "achievement_id": "the-return-ticket",
+      "filename": "the-return-ticket.jpeg",
+      "original_upload": "IMG_0208.jpeg"
+    },
+    {
+      "achievement_id": "the-kingmaker",
+      "filename": "the-kingmaker.jpeg",
+      "original_upload": "IMG_0209.jpeg"
+    },
+    {
+      "achievement_id": "the-anarchist",
+      "filename": "the-anarchist.jpeg",
+      "original_upload": "IMG_0210.jpeg"
+    },
+    {
+      "achievement_id": "the-ultimate-survivor",
+      "filename": "the-ultimate-survivor.jpeg",
+      "original_upload": "IMG_0211.jpeg"
+    },
+    {
+      "achievement_id": "no-way-back",
+      "filename": "no-way-back.jpeg",
+      "original_upload": "IMG_0212.jpeg"
+    },
+    {
+      "achievement_id": "cat-and-mouse",
+      "filename": "cat-and-mouse.jpeg",
+      "original_upload": "IMG_0213.jpeg"
+    },
+    {
+      "achievement_id": "a-hair-s-breadth",
+      "filename": "a-hairs-breadth.jpeg",
+      "original_upload": "IMG_0214.jpeg"
+    },
+    {
+      "achievement_id": "the-machiavellian",
+      "filename": "the-machiavellian.jpeg",
+      "original_upload": "IMG_0215.jpeg"
+    },
+    {
+      "achievement_id": "the-glitch",
+      "filename": "the-glitch.jpeg",
+      "original_upload": "IMG_0216.jpeg"
+    },
+    {
+      "achievement_id": "usefool-hero",
+      "filename": "usefool-hero.jpeg",
+      "original_upload": "IMG_0217.jpeg"
+    },
+    {
+      "achievement_id": "edge-of-the-blade",
+      "filename": "edge-of-the-blade.jpeg",
+      "original_upload": "IMG_0218.jpeg"
+    },
+    {
+      "achievement_id": "stubborn-to-the-bone",
+      "filename": "stubborn-to-the-bone.jpeg",
+      "original_upload": "IMG_0219.jpeg"
+    },
+    {
+      "achievement_id": "brutal-honesty",
+      "filename": "brutal-honesty.jpeg",
+      "original_upload": "IMG_0220.jpeg"
+    }
+  ]
+}

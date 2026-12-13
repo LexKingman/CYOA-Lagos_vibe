@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "id": "of-kin-and-gold",
+  "title": "Of Kin and Gold: The Lagos Interactive Thriller",
+  "author": "Author name",
+  "start": "page-1",
+  "acts": [
+    {
+      "id": "act-1",
+      "title": "Lagos",
+      "entry": "page-1",
+      "file": "Lagos_thriller.json"
+    }
+  ]
+}
