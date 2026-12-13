@@ -1,7 +1,7 @@
-# The Lantern at Kesh
+# Of Kin and Gold: The Lagos Interactive Thriller
 
-A choose-your-own-adventure reader. Vite + React + TypeScript in the browser, a small
-Node server for the payment boundary, and a story stored as plain JSON so the text can be
+An interactive Lagos thriller. Vite + React + TypeScript in the browser, a Cloudflare Worker
+for the API boundary, and a story stored as plain JSON so the text can be
 edited without touching code.
 
 Every chapter is free. Money comes from tips and a one-time "full privileges" purchase.
@@ -12,7 +12,7 @@ Every chapter is free. Money comes from tips and a one-time "full privileges" pu
 npm install
 npm run dev        # dev server with the API mounted, on the port the preview gives you
 npm run build      # lints the story, bundles it, type-checks, builds the app
-npm start          # serves dist/ plus the API in production
+npx wrangler deploy # serves dist/ and the Cloudflare Worker API
 npm test           # engine reducer tests
 npm run lint:story # story checks on their own
 ```
