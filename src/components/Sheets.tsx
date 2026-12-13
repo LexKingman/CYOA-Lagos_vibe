@@ -91,7 +91,7 @@ export function StoreSheet({
     <Sheet title="Support the writer" onClose={onClose}>
       <p className="store-intro">
         Every chapter is free to read. Tips go to the writer. Full privileges add unlimited rewinds,
-        the hint bulb, the chapter bar, and theme control.
+        the hint bulb, the chapter menu, and theme control.
       </p>
 
       {stubRef && (
