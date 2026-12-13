@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "of-kin-and-gold",
+  "name": "cyoa-lagos-vibe",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-12-13",
   "workers_dev": true,
