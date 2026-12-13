@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AccountResult, ReaderAccount } from "../lib/api";
+import type { ReaderAccount } from "../lib/api";
 import { Sheet } from "./Sheets";
 
 export function AccountSheet({
