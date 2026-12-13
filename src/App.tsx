@@ -119,19 +119,18 @@ export default function App() {
 
   useEffect(() => {
     let live = true;
-    (async () => {
-      try {
-        const e = await ensureSession();
-        if (live && e) setEnt(e);
-        const c = await api.catalog();
-        if (live) setCatalog(c);
-      } catch {
-        if (live) setNotice("Tips are unreachable right now. The whole story still reads offline.");
-      }
-    })();
-    return () => {
-      live = false;
-    };
+    // Keep catalogue loading independent from reader-session availability.
+    // The storefront can display server-owned prices even while account services
+    // are being brought online on the Cloudflare Worker.
+    void ensureSession().then(
+      (e) => { if (live && e) setEnt(e); },
+      () => { if (live) setNotice("Reader account services are temporarily unavailable. The story remains readable."); }
+    );
+    void api.catalog().then(
+      (c) => { if (live) setCatalog(c); },
+      () => { if (live) setNotice("Catalogue prices are temporarily unavailable. Please try again shortly."); }
+    );
+    return () => { live = false; };
   }, []);
 
   /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
@@ -531,7 +530,7 @@ export default function App() {
         />
       )}
       {sheet === "menu" && (
-        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onClose={() => setSheet(null)} />
+        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onInstructions={() => { setSheet(null); setStarted(false); }} onClose={() => setSheet(null)} />
       )}
       {sheet === "settings" && (
         <SettingsSheet
