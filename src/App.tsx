@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { reduce, createInitialState, isTerminal, offeredChoices } from "./engine/reducer";
 import type { GameState } from "./engine/types";
-import { getNode, storyMeta, actTitle, entryForAct, bootStory } from "./story";
+import { getNode, storyMeta, actTitle, entryForAct, bootStory, allStoryNodes } from "./story";
 import {
   clearSave,
   loadPrefs,
@@ -215,10 +215,9 @@ export default function App() {
     }
   };
 
-  const jumpToAct = (actId: string) => {
-    const target = entryForAct(actId);
-    if (!target) return;
-    dispatch({ type: "JUMP", target });
+  const jumpToPage = (nodeId: string) => {
+    if (!getNode(nodeId)) return;
+    dispatch({ type: "JUMP", target: nodeId });
   };
 
   const revealHint = async () => {
@@ -532,7 +531,7 @@ export default function App() {
         />
       )}
       {sheet === "menu" && (
-        <MenuSheet currentAct={currentAct} privileges={privileges} onJump={(actId) => { jumpToAct(actId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between chapters."); setSheet("store"); }} onClose={() => setSheet(null)} />
+        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onClose={() => setSheet(null)} />
       )}
       {sheet === "settings" && (
         <SettingsSheet
