@@ -28,6 +28,15 @@ export function getNode(id: string): StoryNode | undefined {
   return nodeMap.get(id);
 }
 
+/** All loaded manuscript passages, ordered by their original printed page number. */
+export function allStoryNodes(): StoryNode[] {
+  return [...nodeMap.values()].sort((a, b) => {
+    const pageA = Number(a.id.match(/\\d+/)?.[0] ?? 0);
+    const pageB = Number(b.id.match(/\\d+/)?.[0] ?? 0);
+    return pageA - pageB;
+  });
+}
+
 export function actTitle(actId: string | undefined): string {
   return storyMeta.acts.find((a) => a.id === actId)?.title ?? "Kesh";
 }
