@@ -44,6 +44,7 @@ export function HintBulb({
   hint,
   loading,
   onReveal,
+  onClose,
   onLocked
 }: {
   privileges: boolean;
@@ -51,6 +52,7 @@ export function HintBulb({
   hint: string | null;
   loading: boolean;
   onReveal: () => void;
+  onClose: () => void;
   onLocked: () => void;
 }) {
   return (
@@ -58,8 +60,8 @@ export function HintBulb({
       <button
         type="button"
         className="icon-btn hint-btn"
-        aria-label="Show a hint for this page"
-        aria-expanded={Boolean(hint)}
+        aria-label={hint !== null ? "Close hint" : "Show a hint for this page"}
+        aria-expanded={hint !== null}
         onClick={() => (privileges ? onReveal() : onLocked())}
         disabled={loading}
       >
@@ -77,12 +79,12 @@ export function HintBulb({
           )}
         </svg>
       </button>
-      {hasHint && hint && (
+      {hint !== null && (
         <div className="hint-pop" role="status">
-          {hint}
+          <button type="button" className="hint-close" onClick={onClose} aria-label="Close hint">×</button>
+          {hasHint && hint ? hint : "Nothing to nudge at on this page."}
         </div>
       )}
-      {hasHint === false && <div className="hint-pop hint-pop--empty">Nothing to nudge at on this page.</div>}
     </div>
   );
 }
