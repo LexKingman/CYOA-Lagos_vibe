@@ -80,14 +80,14 @@ async function accountInfo(readerId, env) {
   ).bind(readerId).all();
   return { email: reader?.email ?? null, emailVerified: Boolean(reader?.email_verified_at), devices: devices.results ?? [], maxDevices: MAX_DEVICES };
 }
-async function createSession(env) {
+async function createSession(request, env) {
   if (!env.DB) return json({ error: "D1 database binding DB is not configured." }, 503);
   const readerId = crypto.randomUUID(), deviceId = crypto.randomUUID(), sessionId = crypto.randomUUID();
   const token = randomToken(), deviceSecretHash = await sha256(randomToken()), tokenHash = await sha256(token);
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO readers (id) VALUES (?)").bind(readerId),
-    env.DB.prepare("INSERT INTO devices (id, reader_id, label, device_secret_hash) VALUES (?, ?, ?, ?)").bind(deviceId, readerId, deviceLabel(""), deviceSecretHash),
+    env.DB.prepare("INSERT INTO devices (id, reader_id, label, device_secret_hash) VALUES (?, ?, ?, ?)").bind(deviceId, readerId, deviceLabel(request.headers.get("user-agent") ?? ""), deviceSecretHash),
     env.DB.prepare("INSERT INTO sessions (id, reader_id, device_id, token_hash, expires_at) VALUES (?, ?, ?, ?, ?)").bind(sessionId, readerId, deviceId, tokenHash, expiresAt)
   ]);
   return json({ token, ...(await entitlements(readerId, env)) });
@@ -102,12 +102,24 @@ function deviceLabel(userAgent) {
   if (/Linux/i.test(ua)) return "Linux device";
   return "Web browser";
 }
+async function authRateLimited(request, env, email) {
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const ipHash = await sha256(ip);
+  const emailHash = await sha256(email);
+  await env.DB.prepare("INSERT INTO auth_attempts (id, ip_hash, email_hash) VALUES (?, ?, ?)").bind(crypto.randomUUID(), ipHash, emailHash).run();
+  await env.DB.prepare("DELETE FROM auth_attempts WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')").run();
+  const count = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM auth_attempts WHERE ip_hash = ? AND email_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-15 minutes')"
+  ).bind(ipHash, emailHash).first();
+  return Number(count?.total ?? 0) > 10;
+}
 async function register(request, env, reader) {
   const body = await request.json().catch(() => ({}));
   const email = normalizeEmail(body.email), password = body.password;
   if (!validEmail(email) || typeof password !== "string" || password.length < 10 || password.length > 128) {
     return json({ error: "Enter a valid email address and a password of at least 10 characters." }, 400);
   }
+  if (await authRateLimited(request, env, email)) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
   const existing = await env.DB.prepare("SELECT id FROM readers WHERE email_normalized = ?").bind(email).first();
   if (existing) return json({ error: "An account already exists for that email. Sign in instead." }, 409);
   const inviteCodes = (env.BETA_INVITE_CODES ?? "").split(",").map((v) => v.trim()).filter(Boolean);
@@ -125,6 +137,7 @@ async function login(request, env, reader) {
   const body = await request.json().catch(() => ({}));
   const email = normalizeEmail(body.email), password = body.password;
   if (!validEmail(email) || typeof password !== "string") return json({ error: "Email or password is incorrect." }, 401);
+  if (await authRateLimited(request, env, email)) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
   const target = await env.DB.prepare(
     "SELECT id, password_hash FROM readers WHERE email_normalized = ?"
   ).bind(email).first();
@@ -144,7 +157,7 @@ async function login(request, env, reader) {
 }
 async function handleApi(request, env, url) {
   if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
-  if (url.pathname === "/api/session" && request.method === "POST") return createSession(env);
+  if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
 
   if (!env.DB) return json({ error: "Database unavailable." }, 503);
   const reader = await currentReader(request, env);
@@ -153,7 +166,10 @@ async function handleApi(request, env, url) {
   if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
   if (url.pathname === "/api/auth/login" && request.method === "POST") return login(request, env, reader);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") {
-    await env.DB.prepare("UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(reader.sessionId).run();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(reader.sessionId),
+      env.DB.prepare("UPDATE devices SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND revoked_at IS NULL").bind(reader.deviceId)
+    ]);
     return json({ ok: true });
   }
   if (url.pathname === "/api/account" && request.method === "GET") {
