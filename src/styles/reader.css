@@ -1449,3 +1449,25 @@
     max-height: min(55dvh, 420px); z-index: 60;
   }
 }
+/* Manuscript front matter */
+.front-matter { margin: 0 0 var(--space-7); }
+.front-matter-title {
+  margin: 0 0 var(--space-3);
+  font: 600 var(--step--1)/1.4 var(--mono);
+  letter-spacing: .1em;
+  color: var(--accent);
+}
+.front-matter-welcome { margin: 0 0 var(--space-4); font-size: var(--step-1); font-weight: 600; }
+.front-matter-subtitle {
+  margin: var(--space-5) 0 var(--space-3);
+  font: 600 var(--step--1)/1.4 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.front-matter-list { margin: 0; padding-left: 1.5rem; display: grid; gap: var(--space-3); }
+.front-matter-list li { padding-left: var(--space-1); color: var(--ink-soft); font-size: var(--step--1); line-height: 1.6; }
+.front-matter-list strong { color: var(--ink); }
+.sheet-body .chapter-bar {
+  flex-direction: column; align-items: stretch; padding: 0; border: 0; overflow: visible;
+}
+.sheet-body .chapter-btn { width: 100%; justify-content: flex-start; min-height: 46px; }
