@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { StoryNode } from "../engine/types";
 
 function pageNumber(id: string): string {
-  return id.match(/\\d+/)?.[0] ?? id;
+  return id.match(/\d+/)?.[0] ?? id;
 }
 
 function plainTitle(title: string): string {
