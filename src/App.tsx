@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { reduce, createInitialState, isTerminal, offeredChoices } from "./engine/reducer";
 import type { GameState } from "./engine/types";
-import { getNode, storyMeta, actTitle, entryForAct, bootStory, allStoryNodes } from "./story";
+import { getNode, storyMeta, actTitle, bootStory, allStoryNodes } from "./story";
 import {
   clearSave,
   loadPrefs,
