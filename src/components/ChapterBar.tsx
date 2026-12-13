@@ -1,40 +1,78 @@
-import { storyMeta } from "../story";
+import { useMemo, useState } from "react";
+import type { StoryNode } from "../engine/types";
+
+function pageNumber(id: string): string {
+  return id.match(/\\d+/)?.[0] ?? id;
+}
+
+function plainTitle(title: string): string {
+  return title.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").trim();
+}
 
 export function ChapterBar({
-  currentAct,
+  nodes,
+  currentPage,
   privileges,
   onJump,
   onLocked
 }: {
-  currentAct: string | undefined;
+  nodes: StoryNode[];
+  currentPage: string;
   privileges: boolean;
-  onJump: (actId: string) => void;
+  onJump: (nodeId: string) => void;
   onLocked: () => void;
 }) {
+  const [query, setQuery] = useState("");
+  const filtered = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase();
+    if (!q) return nodes;
+    return nodes.filter((node) =>
+      `page ${pageNumber(node.id)} ${plainTitle(node.title)}`.toLocaleLowerCase().includes(q)
+    );
+  }, [nodes, query]);
+
   return (
-    <nav className="chapter-bar" aria-label="Chapters">
-      {storyMeta.acts.map((act, i) => {
-        const current = act.id === currentAct;
-        return (
-          <button
-            key={act.id}
-            type="button"
-            className={current ? "chapter-btn chapter-btn--current" : "chapter-btn"}
-            aria-current={current ? "true" : undefined}
-            onClick={() => (current ? undefined : privileges ? onJump(act.id) : onLocked())}
-          >
-            <span className="chapter-num">{i + 1}</span>
-            <span className="chapter-name">{act.title}</span>
-            {!privileges && !current && (
-              <svg className="chapter-lock" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
-                <rect x="4.5" y="9" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            )}
-          </button>
-        );
-      })}
-    </nav>
+    <section className="page-menu" aria-label="Story pages">
+      <label className="page-menu-search">
+        <span className="quiet">Find a page</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search page number or title"
+          aria-label="Search story pages"
+        />
+      </label>
+      <p className="page-menu-count">{filtered.length} of {nodes.length} pages</p>
+      <nav className="chapter-bar page-menu-list" aria-label="Story pages">
+        {filtered.map((node) => {
+          const current = node.id === currentPage;
+          return (
+            <button
+              key={node.id}
+              type="button"
+              className={current ? "chapter-btn chapter-btn--current" : "chapter-btn"}
+              aria-current={current ? "page" : undefined}
+              onClick={() => {
+                if (current) return;
+                if (privileges) onJump(node.id);
+                else onLocked();
+              }}
+            >
+              <span className="chapter-num">{pageNumber(node.id)}</span>
+              <span className="chapter-name">{plainTitle(node.title)}</span>
+              {!privileges && !current && (
+                <svg className="chapter-lock" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
+                  <rect x="4.5" y="9" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              )}
+            </button>
+          );
+        })}
+        {filtered.length === 0 && <p className="empty-note">No pages match that search.</p>}
+      </nav>
+    </section>
   );
 }
 
