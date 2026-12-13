@@ -10,9 +10,9 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icons/icon.svg", "icons/maskable.svg", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "Lagos",
-        short_name: "Lagos",
-        description: "A choose-your-own-adventure novel set in Lagos.",
+        name: "Of Kin and Gold: The Lagos Interactive Thriller",
+        short_name: "Kin & Gold",
+        description: "An interactive Lagos thriller. Your choices shape the mission.",
         start_url: "/",
         scope: "/",
         display: "standalone",
