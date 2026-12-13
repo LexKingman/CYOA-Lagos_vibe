@@ -335,13 +335,29 @@ export default function App() {
         <div className="title-inner">
           <p className="kicker">A choose-your-own-adventure novel</p>
           <h1 className="title-display">{BOOK_TITLE}</h1>
-          <p className="title-deck">
-            One night a year, the town of Kesh gives its light to the market, and someone has to
-            carry it down to the water. This is the night you arrive.
-          </p>
+          <section className="front-matter" aria-labelledby="instructions-title">
+            <h2 id="instructions-title" className="front-matter-title">PAGE 0: INSTRUCTIONS</h2>
+            <p className="front-matter-welcome">Welcome to the Mission.</p>
+            <p className="title-deck">
+              In this story, you are not just a reader; you are the protagonist. Your name is
+              Toby. You are a Black American operative with Nigerian roots, sent to a land that
+              looks like you but doesn't quite know you yet. Your mission is to determine the
+              connection between Lagos elites and the despicable militants wreaking havoc on
+              the nation. You don’t pack much; a duffel bag containing 120,000 naira, your
+              ‘tools’, your laptop &amp; phone, a few clothes and some files.
+            </p>
+            <h3 className="front-matter-subtitle">How to Play</h3>
+            <ol className="front-matter-list">
+              <li><strong>The Links:</strong> Do not read this book front-to-back. At the end of each section, you will be given choices. Click the blue link to “jump” to your destiny.</li>
+              <li><strong>The Achievement Log:</strong> Keep a notepad nearby or scroll to the final page. When you see [ACHIEVEMENT UNLOCKED], mark it down. Can you find all 21?</li>
+              <li><strong>Dead Ends:</strong> Nigeria is beautiful but “no be beans.” One wrong move can lead to a “Dead Point.” If you die, you must start again from the beginning or your last safe “Checkpoint.”</li>
+              <li><strong>The Language:</strong> You will encounter other languages asides English. If you don't understand, pay attention to the context—just like the protagonist has to.</li>
+            </ol>
+            <p className="front-matter-welcome">Are you ready to land?</p>
+          </section>
           <div className="title-actions">
             <button type="button" className="btn btn--primary btn--wide" onClick={startNew}>
-              Begin
+              Begin Mission
             </button>
             {saved.current && (
               <button type="button" className="btn btn--wide" onClick={continueSaved}>
