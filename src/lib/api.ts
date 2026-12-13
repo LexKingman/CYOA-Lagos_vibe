@@ -50,8 +50,8 @@ export const api = {
   catalog: () => call<Catalog>("/api/catalog"),
   entitlements: () => call<Entitlements>("/api/entitlements"),
   account: () => call<AccountResult>("/api/account"),
-  register: (email: string, password: string, inviteCode?: string) =>
-    call<AccountResult>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, inviteCode }) }),
+  register: (email: string, password: string) =>
+    call<AccountResult>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
   login: (email: string, password: string) =>
     call<AccountResult>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: async () => {
