@@ -257,8 +257,8 @@ export default function App() {
     }
   };
 
-  const registerAccount = async (email: string, password: string, inviteCode: string) => {
-    const result = await api.register(email, password, inviteCode || undefined);
+  const registerAccount = async (email: string, password: string) => {
+    const result = await api.register(email, password);
     await finishAccountAuth(result);
   };
   const loginAccount = async (email: string, password: string) => {
@@ -465,8 +465,8 @@ export default function App() {
             </svg>
           )}
         </button>
-        <button type="button" className="icon-btn" onClick={() => setSheet("account")}>
-          Account
+        <button type="button" className="icon-btn account-trigger" onClick={() => setSheet("account")} aria-label="Reader account" title="Reader account">
+          <span aria-hidden="true">👤</span>
         </button>
         <button type="button" className="icon-btn" onClick={() => setSheet("store")}>
           Support
