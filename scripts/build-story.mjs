@@ -8,7 +8,7 @@ const storyDir = join(ROOT, "public", "story");
 const outDir = join(ROOT, "public", "story");
 
 const meta = JSON.parse(await readFile(join(ROOT, "src", "story", "meta.json"), "utf8"));
-const files = (await readdir(storyDir)).filter((f) => /^act-\d+\.json$/.test(f)).sort();
+const files = meta.acts.map((act) => act.file ?? `${act.id}.json`);
 
 const nodes = [];
 const hints = {};

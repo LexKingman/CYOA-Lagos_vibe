@@ -44,9 +44,9 @@ export function clearSave() {
 
 export interface Prefs {
   /** Only meaningful when the reader has privileges; free readers are always "system". */
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark" | "system" | "cia";
   reduceMotion: boolean;
 }
 
-export const loadPrefs = (): Prefs => read<Prefs>(PREFS) ?? { theme: "system", reduceMotion: false };
+export const loadPrefs = (): Prefs => read<Prefs>(PREFS) ?? { theme: "dark", reduceMotion: false };
 export const savePrefs = (p: Prefs) => write(PREFS, p);

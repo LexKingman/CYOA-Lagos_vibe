@@ -1,23 +1,15 @@
 {
   "formatVersion": 1,
   "id": "lantern-at-kesh",
-  "title": "Lagos",
+  "title": "Of Gold and Kin: A Lagos Interactive Thriller",
   "author": "Author name",
   "start": "page-1",
   "acts": [
-    { "id": "act-1", "title": "Lagos", "entry": "page-1" }
-  ],
-  "awaitingPages": [
-    "page-10",
-    "page-36",
-    "page-134",
-    "page-141",
-    "page-167",
-    "page-213",
-    "page-283",
-    "page-323",
-    "page-330",
-    "page-338",
-    "page-344"
+    {
+      "id": "act-1",
+      "title": "Lagos",
+      "entry": "page-1",
+      "file": "Lagos_thriller.json"
+    }
   ]
 }

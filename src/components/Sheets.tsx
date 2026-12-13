@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Catalog, Entitlements } from "../lib/api";
+import type { StoryNode } from "../engine/types";
+import { ChapterBar } from "./ChapterBar";
 
 export function Sheet({
   title,
@@ -90,7 +92,7 @@ export function StoreSheet({
     <Sheet title="Support the writer" onClose={onClose}>
       <p className="store-intro">
         Every chapter is free to read. Tips go to the writer. Full privileges add unlimited rewinds,
-        the hint bulb, the chapter bar, and theme control.
+        the hint bulb, the chapter menu, and theme control.
       </p>
 
       {stubRef && (
@@ -208,6 +210,27 @@ export function StoreSheet({
   );
 }
 
+export function MenuSheet({
+  nodes, currentPage, privileges, onJump, onLocked, onClose
+}: {
+  nodes: StoryNode[];
+  currentPage: string;
+  privileges: boolean;
+  onJump: (nodeId: string) => void;
+  onLocked: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title="Story pages" onClose={onClose}>
+      <p className="store-intro">
+        Browse all numbered pages in the manuscript. Full privileges let you jump directly to any page.
+      </p>
+      <ChapterBar nodes={nodes} currentPage={currentPage} privileges={privileges} onJump={onJump} onLocked={onLocked} />
+      {!privileges && <p className="lock-note">You can read the story for free. Unlock full privileges to jump directly to another page.</p>}
+    </Sheet>
+  );
+}
+
 export function SettingsSheet({
   theme,
   reduceMotion,
@@ -216,10 +239,10 @@ export function SettingsSheet({
   onReduceMotion,
   onClose
 }: {
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark" | "system" | "cia";
   reduceMotion: boolean;
   privileges: boolean;
-  onTheme: (t: "light" | "dark" | "system") => void;
+  onTheme: (t: "light" | "dark" | "system" | "cia") => void;
   onReduceMotion: (v: boolean) => void;
   onClose: () => void;
 }) {
@@ -228,7 +251,7 @@ export function SettingsSheet({
       <fieldset className="setting-group">
         <legend>Appearance</legend>
         <div className={privileges ? "seg" : "seg seg--locked"} role="group" aria-label="Theme">
-          {(["light", "dark", "system"] as const).map((t) => (
+          {(["light", "dark", "system", "cia"] as const).map((t) => (
             <button
               key={t}
               type="button"
@@ -237,7 +260,7 @@ export function SettingsSheet({
               disabled={!privileges}
               onClick={() => onTheme(t)}
             >
-              {t[0].toUpperCase() + t.slice(1)}
+              {t === "cia" ? "CIA Template" : t[0].toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>

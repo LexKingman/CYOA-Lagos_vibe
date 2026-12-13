@@ -23,23 +23,24 @@ npm run lint:story # story checks on their own
 
 | Path | What it is |
 | --- | --- |
-| `public/story/act-*.json` | The manuscript, one file per chapter. This is what you edit. |
+| `public/story/Lagos_thriller.json` | The Lagos thriller manuscript source. This is what you edit. |
+| `public/icons/` | App icon artwork used by the browser and PWA install manifest. |
 | `public/story/story.json` | Built from the act files on every build. Do not edit by hand. |
-| `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |
+| `public/story/hints.json` | Built from node `hint` fields. Do not edit by hand. |\n| `public/story/achievements.json` | Achievement titles, unlock pages, descriptions, and optional image paths. Edit this file directly. |
 | `src/story/meta.json` | Title, author, chapter order, and each chapter's entry scene. |
 | `src/engine/` | The game engine and its tests. Pure functions, no storage. |
 | `src/components/` | The reading screen, chapter bar, hint bulb, sheets. |
 | `src/styles/` | Colors, type, and layout. |
 | `server/lib/catalog.mjs` | Prices and products. Server-side only. |
 | `server/lib/` | Ledger, entitlements, checkout, webhook. |
-| `scripts/lint-story.mjs` | The story linter. |
+| `scripts/lint-story.mjs` | The story linter; checks passage structure, navigation targets, flags, chapter entries, and strict reachability. |
 | `scripts/build-story.mjs` | Merges acts and extracts hints at build time. |
 
 ## Editing the story
 
 The current text was imported from the author's manuscript PDF with
 `node scripts/import-manuscript.mjs`. Drop a revised PDF into `uploads/` and run that again to
-replace `public/story/act-1.json`. It prints anything it could not place (dangling links,
+replace `public/story/Lagos_thriller.json`. It prints anything it could not place (dangling links,
 unreachable pages, nodes with no prose) instead of guessing. Re-importing overwrites the act
 file, so make prose fixes in the manuscript, not only in the JSON.
 
@@ -84,6 +85,21 @@ Node fields:
 Rules the linter enforces: every `target` must exist, every node must be reachable from the
 start, every node without choices must have a `kind`, ids must be unique, every flag a choice
 requires must be set somewhere, and every chapter in `meta.json` must have an `entry` node.
+
+## Achievements
+
+Edit `public/story/achievements.json` directly. Each achievement has an `id`, `name`, and
+`node` (the page that unlocks it). The optional `description` is the wording shown on the
+unlock card. Add an optional `image` path, such as `/media/achievements/fastest-fingers.png`,
+and an `imageAlt` description when you have artwork. Leave `image` empty for the text-and-emblem
+card; no image is required.
+
+When a reader reaches an achievement's `node` for the first time, the unlock card appears with
+the title, description, optional artwork, Share, Save, and a close button. Share uses the
+device's native share sheet when available; Save exports a PNG achievement card. Unlocks are
+remembered in that browser's local storage and are not repeated when the reader revisits the
+page. This currently follows the reader's local save scope; cross-device account synchronisation
+is not implemented.
 
 ## Chapter order and names
 
@@ -195,6 +211,82 @@ new device. Email is optional, and only stored when the consent box is ticked; t
 timestamp and policy version are recorded with it.
 
 The ledger is append-only and hash-chained. Do not edit `data/ledger.jsonl` by hand.
+
+## Project completion tracker
+
+This section is the working requirements list for completing the project. Update it on every
+push to `review/codex-work`: compare the branch against this list, check off only work that
+is implemented and verified, add newly discovered requirements, and remove completed items
+from the outstanding list. Keep this README consistent with the actual code and story data.
+Do not mark a task complete merely because code was committed; record whether it was tested.
+
+### Completed in the current branch (implementation present; verification still required)
+
+- [x] Import the Lagos manuscript into editable, numbered story nodes.
+- [x] Add page-level image, video, and sentence/paragraph-anchored audio support.
+- [x] Add a dedicated fourth-wall presentation for Page 10, positioned between Page 9 and Page 53.
+- [x] Add a direct Continue control from Page 166 to Page 167.
+- [x] Support a distinct epilogue presentation and explicit terminal-page links.
+- [x] Preserve Page 291 as a GAME OVER page.
+- [x] Extend story linting to validate special continuation and terminal-link targets and include them in reachability checks.
+- [x] Replace the lantern placeholder app icon with stealth-themed interactive-fiction branding and update browser/PWA icon references. The PNG generator now draws the operative/reticle mark; generated assets and device rendering still require verification.
+- [x] Rename the Lagos source manuscript to `Lagos_thriller.json` and update metadata, build, import, and lint paths. Implementation present; build/linter verification still required.
+- [x] Add a dedicated 180×180 PNG Apple touch icon and include PNG/SVG assets in the PWA manifest. Implementation present; iOS device rendering still needs verification.\n- [x] Implement achievement unlock cards with optional artwork, editable descriptions, native sharing, PNG saving, dismissal, and browser-local unlock persistence. Implementation present; functional and device verification still required.
+
+### Outstanding: story and manuscript
+
+- [x] Add the 11 passages previously tracked as awaiting pages (10, 36, 134, 141, 167, 213, 283, 323, 330, 338, and 344) to the story source. All 11 are present and reachable in the current graph; editorial verification against the latest manuscript remains part of the full manuscript audit.
+- [ ] Complete page-by-page editorial reconciliation against the V6 manuscript. A first comparison is documented in `docs/manuscript-reconciliation-v6.md`; all 205 source passages are present, four generic titles and the Page 54 continuation were corrected, and route/text differences requiring author confirmation are listed.
+- [ ] Confirm the V6 route differences on Pages 51, 75, and 97, plus the purpose and destinations of application-added pages 52, 346, 348, 350, 352, and 353. See `docs/manuscript-reconciliation-v6.md`.
+- [ ] Confirm all endings, GAME OVER states, epilogues, and special reading-order exceptions
+  against the manuscript. Preserve the Page 10 fourth-wall sequence and the Page 166 → 167
+  direct continuation.
+- [ ] Review achievements and hints against the manuscript and ensure their unlock/display
+  conditions are correct.
+- [ ] Replace placeholder author metadata and confirm the final public title and chapter
+  structure with the author.
+
+### Outstanding: reader experience
+
+- [ ] Run the reader on desktop and mobile; check typography, passage spacing, choice
+  navigation, chapter navigation, terminal screens, and special passage presentations.
+- [ ] Verify save/resume and navigation behaviour, including browser refresh, back/forward,
+  and returning to a saved passage.
+- [ ] Verify accessibility: keyboard operation, visible focus, semantic controls, image
+  alternative text, readable contrast, and reduced-motion behaviour.
+- [ ] Verify media loading, captions, mobile playback, mute behaviour, and graceful handling
+  when a media file cannot load.
+- [ ] Verify PWA installation and offline behaviour on supported mobile and desktop browsers.
+
+### Outstanding: payments, privacy, and operations
+
+- [ ] Complete and test the live Bachs checkout integration using the provider's current API
+  documentation and real sandbox payloads.
+- [ ] Verify webhook signature validation, success/refund event names, idempotency, restore
+  codes, and entitlement changes against provider test events.
+- [ ] Add and publish the privacy policy and terms; verify consent wording, optional email
+  handling, retention, and data deletion procedures.
+- [ ] Configure production secrets and persistent `DATA_DIR`; test backup and restore.
+- [ ] Confirm production hosting, HTTPS, domain, monitoring, error reporting, and deployment
+  rollback procedures.
+- [ ] Complete a real-device purchase/restore test before accepting payments.
+
+### Verification gate for every push
+
+Before calling a push complete, run and record the result of:
+
+```bash
+npm test
+npm run lint:story
+npm run check:media
+npx tsc --noEmit
+npm run build
+```
+
+Also inspect the changed story nodes and their source-manuscript references. A failed or
+unrun check must remain explicitly marked as unverified; do not report the project as
+production-ready until the relevant story, reader, payment, privacy, and deployment checks
+have passed.
 
 ## Before this takes real money
 

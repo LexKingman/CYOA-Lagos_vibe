@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { reduce, createInitialState, isTerminal, offeredChoices } from "./engine/reducer";
 import type { GameState } from "./engine/types";
-import { getNode, storyMeta, actTitle, entryForAct, bootStory } from "./story";
+import { getNode, storyMeta, actTitle, bootStory, allStoryNodes } from "./story";
 import {
   clearSave,
   loadPrefs,
@@ -14,13 +14,14 @@ import {
 import { api, ensureSession, type Catalog, type Entitlements } from "./lib/api";
 import { ChoiceList, Paragraphs, SceneHeading } from "./components/Prose";
 import { Terminal } from "./components/Terminal";
-import { StoreSheet, SettingsSheet } from "./components/Sheets";
-import { ChapterBar, HintBulb } from "./components/ChapterBar";
+import { StoreSheet, SettingsSheet, MenuSheet } from "./components/Sheets";
+import { HintBulb } from "./components/ChapterBar";
 import { UpdatePrompt, IosHint } from "./components/Pwa";
 import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
+import { AchievementPopup } from "./components/AchievementPopup";
 
-type SheetKind = "store" | "settings" | null;
+type SheetKind = "store" | "settings" | "menu" | null;
 
 const ctx = { getNode, start: storyMeta.start };
 const BOOK_TITLE = storyMeta.title;
@@ -58,7 +59,6 @@ export default function App() {
   const [muted, setMuted] = useState(audio.isMuted());
   const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
 
-  const depth = useRef(0);
   const lastRevision = useRef(game.revision);
   const saved = useRef<SaveRecord | null>(loadSave());
   const privileges = ent?.privileges ?? false;
@@ -98,17 +98,17 @@ export default function App() {
   const choices = useMemo(() => offeredChoices(game, ctx), [game]);
   const currentAct = node?.act;
 
-  /* Theme: only readers with privileges may change it; everyone else follows the device. */
+  /* Theme: readers without privileges use the dark default; full privileges unlock theme selection. */
   useEffect(() => {
     const root = document.documentElement;
-    const effective = privileges ? prefs.theme : "system";
+    const effective = privileges ? prefs.theme : "dark";
     if (effective === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", effective);
     root.dataset.motion = prefs.reduceMotion ? "reduced" : "full";
     savePrefs(prefs);
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark =
-      effective === "dark" ||
+      effective === "dark" || effective === "cia" ||
       (effective === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (meta) meta.setAttribute("content", dark ? "#14120f" : "#f4efe4");
   }, [prefs, privileges]);
@@ -134,25 +134,6 @@ export default function App() {
     };
   }, []);
 
-  /* Browser back retraces choices, but only while rewinding is allowed. */
-  useEffect(() => {
-    history.replaceState({ depth: 0 }, "");
-    function onPop(e: PopStateEvent) {
-      const d = (e.state as { depth?: number } | null)?.depth;
-      const atDeadEnd = node?.kind === "gameover";
-      if (typeof d === "number" && d < depth.current && !atDeadEnd) {
-        const steps = depth.current - d;
-        for (let i = 0; i < steps; i++) dispatch({ type: "BACK" });
-        depth.current = d;
-      } else {
-        history.pushState({ depth: depth.current }, "");
-        if (atDeadEnd) setSheet("store");
-      }
-    }
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [node?.kind]);
-
   /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
   useEffect(() => {
     if (!started || !node) return;
@@ -172,15 +153,20 @@ export default function App() {
     setHint(null);
   }, [game.revision, started]);
 
-  const pushDepth = () => {
-    depth.current += 1;
-    history.pushState({ depth: depth.current }, "");
-  };
-
   const choose = (target: string) => {
     if (!getNode(target)) return;
     dispatch({ type: "CHOOSE", target });
-    pushDepth();
+  };
+
+  const continuePage = () => {
+    if (!node?.continuation || !getNode(node.continuation.target)) return;
+    dispatch({ type: "CONTINUE" });
+  };
+
+  const followTerminalLink = () => {
+    const target = node?.terminalLink?.target;
+    if (!target || !getNode(target)) return;
+    dispatch({ type: "TERMINAL_LINK", target });
   };
 
   const back = () => {
@@ -189,13 +175,10 @@ export default function App() {
       setSheet("store");
       return;
     }
-    if (depth.current > 0) window.history.back();
-    else dispatch({ type: "BACK" });
+    dispatch({ type: "BACK" });
   };
 
   const resetRun = () => {
-    depth.current = 0;
-    history.replaceState({ depth: 0 }, "");
     dispatch({ type: "RESET" });
   };
 
@@ -210,8 +193,6 @@ export default function App() {
     const rec = saved.current;
     if (!rec) return startNew();
     dispatch({ type: "HYDRATE", state: rec.state });
-    depth.current = 0;
-    history.replaceState({ depth: 0 }, "");
     setStarted(true);
   };
 
@@ -225,8 +206,7 @@ export default function App() {
     try {
       const e = await api.spendRewind();
       setEnt(e);
-      if (depth.current > 0) window.history.back();
-      else dispatch({ type: "BACK" });
+      dispatch({ type: "BACK" });
     } catch {
       setStoreError("That rewind could not be confirmed. Check your connection.");
       setSheet("store");
@@ -235,11 +215,9 @@ export default function App() {
     }
   };
 
-  const jumpToAct = (actId: string) => {
-    const target = entryForAct(actId);
-    if (!target) return;
-    dispatch({ type: "JUMP", target });
-    pushDepth();
+  const jumpToPage = (nodeId: string) => {
+    if (!getNode(nodeId)) return;
+    dispatch({ type: "JUMP", target: nodeId });
   };
 
   const revealHint = async () => {
@@ -256,6 +234,11 @@ export default function App() {
     } finally {
       setHintLoading(false);
     }
+  };
+
+  const toggleHint = () => {
+    if (hint !== null) { setHint(null); return; }
+    void revealHint();
   };
 
   const buy = async (skuId: string, email: string, consent: boolean) => {
@@ -305,7 +288,7 @@ export default function App() {
       const url = new URL(window.location.href);
       url.searchParams.delete("checkout");
       url.searchParams.delete("ref");
-      history.replaceState({ depth: depth.current }, "", url.pathname + url.search);
+      window.history.replaceState(null, "", url.pathname + url.search);
       setNotice("Test payment complete.");
     } catch {
       setStoreError("That checkout reference is no longer valid.");
@@ -351,13 +334,29 @@ export default function App() {
         <div className="title-inner">
           <p className="kicker">A choose-your-own-adventure novel</p>
           <h1 className="title-display">{BOOK_TITLE}</h1>
-          <p className="title-deck">
-            One night a year, the town of Kesh gives its light to the market, and someone has to
-            carry it down to the water. This is the night you arrive.
-          </p>
+          <section className="front-matter" aria-labelledby="instructions-title">
+            <h2 id="instructions-title" className="front-matter-title">PAGE 0: INSTRUCTIONS</h2>
+            <p className="front-matter-welcome">Welcome to the Mission.</p>
+            <p className="title-deck">
+              In this story, you are not just a reader; you are the protagonist. Your name is
+              Toby. You are a Black American operative with Nigerian roots, sent to a land that
+              looks like you but doesn't quite know you yet. Your mission is to determine the
+              connection between Lagos elites and the despicable militants wreaking havoc on
+              the nation. You don’t pack much; a duffel bag containing 120,000 naira, your
+              ‘tools’, your laptop &amp; phone, a few clothes and some files.
+            </p>
+            <h3 className="front-matter-subtitle">How to Play</h3>
+            <ol className="front-matter-list">
+              <li><strong>The Links:</strong> Do not read this book front-to-back. At the end of each section, you will be given choices. Click the blue link to “jump” to your destiny.</li>
+              <li><strong>The Achievement Log:</strong> Keep a notepad nearby or scroll to the final page. When you see [ACHIEVEMENT UNLOCKED], mark it down. Can you find all 21?</li>
+              <li><strong>Dead Ends:</strong> Nigeria is beautiful but “no be beans.” One wrong move can lead to a “Dead Point.” If you die, you must start again from the beginning or your last safe “Checkpoint.”</li>
+              <li><strong>The Language:</strong> You will encounter other languages asides English. If you don't understand, pay attention to the context—just like the protagonist has to.</li>
+            </ol>
+            <p className="front-matter-welcome">Are you ready to land?</p>
+          </section>
           <div className="title-actions">
             <button type="button" className="btn btn--primary btn--wide" onClick={startNew}>
-              Begin
+              Begin Mission
             </button>
             {saved.current && (
               <button type="button" className="btn btn--wide" onClick={continueSaved}>
@@ -381,12 +380,13 @@ export default function App() {
         Skip to the story
       </a>
       <UpdatePrompt />
+      <AchievementPopup nodeId={game.nodeId} enabled={started} />
       <header className="topbar">
         <button
           type="button"
           className="icon-btn"
           onClick={back}
-          disabled={game.history.length <= 1}
+          disabled={game.history.length <= 1 || node?.kind === "gameover"}
           aria-label="Go back one choice"
         >
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -395,13 +395,15 @@ export default function App() {
           <span className="btn-label">Back</span>
         </button>
         <span className="wordmark">{BOOK_TITLE}</span>
+        <button type="button" className="icon-btn menu-trigger" onClick={() => setSheet("menu")} aria-label="Open menu">Menu</button>
         {node && !terminal && (
           <HintBulb
             privileges={privileges}
             hasHint={hint === null ? null : hint.length > 0}
-            hint={hint || null}
+            hint={hint}
             loading={hintLoading}
-            onReveal={revealHint}
+            onReveal={toggleHint}
+            onClose={() => setHint(null)}
             onLocked={() => setSheet("store")}
           />
         )}
@@ -444,16 +446,6 @@ export default function App() {
         </button>
       </header>
 
-      <ChapterBar
-        currentAct={currentAct}
-        privileges={privileges}
-        onJump={jumpToAct}
-        onLocked={() => {
-          setStoreError("Jumping between chapters is part of full privileges.");
-          setSheet("store");
-        }}
-      />
-
       {notice && (
         <div className="notice" role="status">
           <span>{notice}</span>
@@ -479,6 +471,7 @@ export default function App() {
             privileges={privileges}
             onRewind={rewind}
             onRestart={startNew}
+            onTerminalLink={followTerminalLink}
             onOpenStore={() => {
               setStoreError("A dead end ends the run. Full privileges let you rewind out of one.");
               setSheet("store");
@@ -486,7 +479,10 @@ export default function App() {
             rewindBusy={rewindBusy}
           />
         ) : (
-          <article className="scene" key={game.revision}>
+          <article
+            className={node.presentation ? "scene scene--" + node.presentation : "scene"}
+            key={game.revision}
+          >
             <SceneHeading node={node} actTitle={actTitle(node.act)} />
             {node.media?.image && <PageImage image={node.media.image} />}
             {node.media?.video && <PageVideo video={node.media.video} />}
@@ -498,12 +494,23 @@ export default function App() {
                 nodeId={node.id}
               />
             </div>
-            <div className="choice-block">
-              <p className="choice-prompt">
-                What do you do? <span className="quiet">Press 1–{Math.min(choices.length, 9)}</span>
-              </p>
-              <ChoiceList choices={choices} onChoose={choose} busy={false} />
-            </div>
+            {node.continuation ? (
+              <div className="continue-block">
+                <button type="button" className="continue-button" onClick={continuePage}>
+                  <span>{node.continuation.label ?? "Continue"}</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            ) : choices.length > 0 ? (
+              <div className="choice-block">
+                <p className="choice-prompt">
+                  What do you do? <span className="quiet">Press 1–{Math.min(choices.length, 9)}</span>
+                </p>
+                <ChoiceList choices={choices} onChoose={choose} busy={false} />
+              </div>
+            ) : null}
           </article>
         )}
       </main>
@@ -522,6 +529,9 @@ export default function App() {
           busy={busySku}
           error={storeError}
         />
+      )}
+      {sheet === "menu" && (
+        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onClose={() => setSheet(null)} />
       )}
       {sheet === "settings" && (
         <SettingsSheet

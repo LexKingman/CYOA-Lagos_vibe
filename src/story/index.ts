@@ -14,7 +14,8 @@ export async function bootStory(): Promise<void> {
   if (booted) return;
   const acts = await Promise.all(
     storyMeta.acts.map(async (act) => {
-      const res = await fetch(`/story/${act.id}.json`, { cache: "no-cache" });
+      const storyFile = act.file ?? `${act.id}.json`;
+      const res = await fetch(`/story/${storyFile}`, { cache: "no-cache" });
       if (!res.ok) throw new Error(`Story failed to load (${res.status})`);
       return (await res.json()) as { nodes: StoryNode[] };
     })
@@ -25,6 +26,15 @@ export async function bootStory(): Promise<void> {
 
 export function getNode(id: string): StoryNode | undefined {
   return nodeMap.get(id);
+}
+
+/** All loaded manuscript passages, ordered by their original printed page number. */
+export function allStoryNodes(): StoryNode[] {
+  return [...nodeMap.values()].sort((a, b) => {
+    const pageA = Number(a.id.match(/\d+/)?.[0] ?? 0);
+    const pageB = Number(b.id.match(/\d+/)?.[0] ?? 0);
+    return pageA - pageB;
+  });
 }
 
 export function actTitle(actId: string | undefined): string {
