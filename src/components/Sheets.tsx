@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Catalog, Entitlements } from "../lib/api";
+import { ChapterBar } from "./ChapterBar";
 
 export function Sheet({
   title,
@@ -204,6 +205,24 @@ export function StoreSheet({
         Payments are created on the server and confirmed by webhook. This build uses the stub
         provider; Bachs keys are not present.
       </p>
+    </Sheet>
+  );
+}
+
+export function MenuSheet({
+  currentAct, privileges, onJump, onLocked, onClose
+}: {
+  currentAct: string | undefined;
+  privileges: boolean;
+  onJump: (actId: string) => void;
+  onLocked: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title="Menu" onClose={onClose}>
+      <p className="store-intro">Choose a chapter to continue reading.</p>
+      <ChapterBar currentAct={currentAct} privileges={privileges} onJump={onJump} onLocked={onLocked} />
+      {!privileges && <p className="lock-note">Your current chapter is available. Unlock full privileges to jump between all chapters.</p>}
     </Sheet>
   );
 }
