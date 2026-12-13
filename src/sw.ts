@@ -3,6 +3,7 @@
 import { clientsClaim } from "workbox-core";
 import {
   cleanupOutdatedCaches,
+  createHandlerBoundToURL,
   matchPrecache,
   precacheAndRoute
 } from "workbox-precaching";
@@ -48,11 +49,7 @@ self.addEventListener("message", (event) => {
 
 // The app shell is available offline. API requests are never navigations.
 registerRoute(
-  new NavigationRoute(
-    async () => {
-      const { createHandlerBoundToURL } = await import("workbox-precaching");
-      return createHandlerBoundToURL("/index.html")({ request: new Request("/index.html"), url: new URL("/index.html", self.location.origin), event: undefined as never, params: undefined as never });
-    },
-    { denylist: [/^\/api\//] }
-  )
+  new NavigationRoute(createHandlerBoundToURL("/index.html"), {
+    denylist: [/^\/api\//]
+  })
 );
