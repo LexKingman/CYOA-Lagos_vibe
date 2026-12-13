@@ -242,7 +242,36 @@ export default function App() {
     void revealHint();
   };
 
-  const finishAccountAuth = async (result: Awaited<ReturnType<typeof api.login>>) => {\n    setAccount(result.account);\n    setEnt({ privileges: result.privileges, lifetimeCents: result.lifetimeCents, restoreCodes: result.restoreCodes });\n    const remote = await api.progress().catch(() => ({ progress: null }));\n    if (remote.progress && (!saved.current || Date.parse(remote.progress.updatedAt) > saved.current.updatedAt)) {\n      dispatch({ type: "HYDRATE", state: remote.progress.state });\n      const rec = recordFor(remote.progress.state);\n      saveGame(rec); saved.current = rec; setStarted(true);\n      setNotice("Your reading progress was restored from your account.");\n    } else if (saved.current) {\n      await api.saveProgress(storyMeta.id, saved.current.state).catch(() => undefined);\n    }\n  };\n\n  const registerAccount = async (email: string, password: string, inviteCode: string) => {\n    const result = await api.register(email, password, inviteCode || undefined);\n    await finishAccountAuth(result);\n  };\n  const loginAccount = async (email: string, password: string) => {\n    const result = await api.login(email, password);\n    await finishAccountAuth(result);\n  };\n  const logoutAccount = async () => {\n    await api.logout();\n    setAccount(null);\n    const next = await ensureSession();\n    setEnt(next);\n  };\n\n  const buy = async (skuId: string, email: string, consent: boolean) => {
+  const finishAccountAuth = async (result: Awaited<ReturnType<typeof api.login>>) => {
+    setAccount(result.account);
+    setEnt({ privileges: result.privileges, lifetimeCents: result.lifetimeCents, restoreCodes: result.restoreCodes });
+    const remote = await api.progress().catch(() => ({ progress: null }));
+    if (remote.progress && (!saved.current || Date.parse(remote.progress.updatedAt) > saved.current.updatedAt)) {
+      dispatch({ type: "HYDRATE", state: remote.progress.state });
+      const rec = recordFor(remote.progress.state);
+      saveGame(rec); saved.current = rec; setStarted(true);
+      setNotice("Your reading progress was restored from your account.");
+    } else if (saved.current) {
+      await api.saveProgress(storyMeta.id, saved.current.state).catch(() => undefined);
+    }
+  };
+
+  const registerAccount = async (email: string, password: string, inviteCode: string) => {
+    const result = await api.register(email, password, inviteCode || undefined);
+    await finishAccountAuth(result);
+  };
+  const loginAccount = async (email: string, password: string) => {
+    const result = await api.login(email, password);
+    await finishAccountAuth(result);
+  };
+  const logoutAccount = async () => {
+    await api.logout();
+    setAccount(null);
+    const next = await ensureSession();
+    setEnt(next);
+  };
+
+  const buy = async (skuId: string, email: string, consent: boolean) => {
     setBusySku(skuId);
     setStoreError(null);
     try {
@@ -431,6 +460,9 @@ export default function App() {
             </svg>
           )}
         </button>
+        <button type="button" className="icon-btn" onClick={() => setSheet("account")}>
+          Account
+        </button>
         <button type="button" className="icon-btn" onClick={() => setSheet("store")}>
           Support
         </button>
@@ -534,7 +566,17 @@ export default function App() {
       {sheet === "menu" && (
         <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onInstructions={() => { setSheet(null); setStarted(false); }} onClose={() => setSheet(null)} />
       )}
-      {sheet === "account" && (\n        <AccountSheet\n          account={account}\n          onRegister={registerAccount}\n          onLogin={loginAccount}\n          onLogout={logoutAccount}\n          onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }}\n          onClose={() => setSheet(null)}\n        />\n      )}\n      {sheet === "settings" && (
+      {sheet === "account" && (
+        <AccountSheet
+          account={account}
+          onRegister={registerAccount}
+          onLogin={loginAccount}
+          onLogout={logoutAccount}
+          onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "settings" && (
         <SettingsSheet
           theme={prefs.theme}
           reduceMotion={prefs.reduceMotion}
