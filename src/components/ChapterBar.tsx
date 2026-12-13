@@ -21,11 +21,11 @@ export function ChapterBar({
             type="button"
             className={current ? "chapter-btn chapter-btn--current" : "chapter-btn"}
             aria-current={current ? "true" : undefined}
-            onClick={() => (privileges ? onJump(act.id) : onLocked())}
+            onClick={() => (current ? undefined : privileges ? onJump(act.id) : onLocked())}
           >
             <span className="chapter-num">{i + 1}</span>
             <span className="chapter-name">{act.title}</span>
-            {!privileges && (
+            {!privileges && !current && (
               <svg className="chapter-lock" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
                 <rect x="4.5" y="9" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.5" />
