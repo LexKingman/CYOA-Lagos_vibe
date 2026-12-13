@@ -211,13 +211,14 @@ export function StoreSheet({
 }
 
 export function MenuSheet({
-  nodes, currentPage, privileges, onJump, onLocked, onClose
+  nodes, currentPage, privileges, onJump, onLocked, onInstructions, onClose
 }: {
   nodes: StoryNode[];
   currentPage: string;
   privileges: boolean;
   onJump: (nodeId: string) => void;
   onLocked: () => void;
+  onInstructions: () => void;
   onClose: () => void;
 }) {
   return (
@@ -225,6 +226,7 @@ export function MenuSheet({
       <p className="store-intro">
         Browse all numbered pages in the manuscript. Full privileges let you jump directly to any page.
       </p>
+      <button type="button" className="btn btn--wide" onClick={onInstructions}>Page 0 · Instructions</button>
       <ChapterBar nodes={nodes} currentPage={currentPage} privileges={privileges} onJump={onJump} onLocked={onLocked} />
       {!privileges && <p className="lock-note">You can read the story for free. Unlock full privileges to jump directly to another page.</p>}
     </Sheet>
