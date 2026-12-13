@@ -122,10 +122,6 @@ async function register(request, env, reader) {
   if (await authRateLimited(request, env, email)) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
   const existing = await env.DB.prepare("SELECT id FROM readers WHERE email_normalized = ?").bind(email).first();
   if (existing) return json({ error: "An account already exists for that email. Sign in instead." }, 409);
-  const inviteCodes = (env.BETA_INVITE_CODES ?? "").split(",").map((v) => v.trim()).filter(Boolean);
-  if (inviteCodes.length && !inviteCodes.includes(String(body.inviteCode ?? "").trim())) {
-    return json({ error: "A valid beta invite code is required." }, 403);
-  }
   const hash = await passwordHash(password);
   await env.DB.prepare(
     "UPDATE readers SET email = ?, email_normalized = ?, password_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized IS NULL"
