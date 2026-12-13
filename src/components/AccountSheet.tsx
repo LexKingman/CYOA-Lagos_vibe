@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import type { ReaderAccount } from "../lib/api";
 import { Sheet } from "./Sheets";
 
@@ -29,7 +30,7 @@ export function AccountSheet({
     setEmail(account?.email ?? "");
   }, [account?.email]);
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
