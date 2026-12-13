@@ -11,7 +11,8 @@ import {
   type Prefs,
   type SaveRecord
 } from "./lib/saves";
-import { api, ensureSession, type Catalog, type Entitlements } from "./lib/api";
+import { api, ensureSession, type Catalog, type Entitlements, type ReaderAccount } from "./lib/api";
+import { AccountSheet } from "./components/AccountSheet";
 import { ChoiceList, Paragraphs, SceneHeading } from "./components/Prose";
 import { Terminal } from "./components/Terminal";
 import { StoreSheet, SettingsSheet, MenuSheet } from "./components/Sheets";
@@ -21,7 +22,7 @@ import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
 import { AchievementPopup } from "./components/AchievementPopup";
 
-type SheetKind = "store" | "settings" | "menu" | null;
+type SheetKind = "store" | "settings" | "menu" | "account" | null;
 
 const ctx = { getNode, start: storyMeta.start };
 const BOOK_TITLE = storyMeta.title;
@@ -50,6 +51,7 @@ export default function App() {
   const [prefs, setPrefs] = useState<Prefs>(() => loadPrefs());
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [ent, setEnt] = useState<Entitlements | null>(null);
+  const [account, setAccount] = useState<ReaderAccount | null>(null);
   const [busySku, setBusySku] = useState<string | null>(null);
   const [storeError, setStoreError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -123,7 +125,7 @@ export default function App() {
     // The storefront can display server-owned prices even while account services
     // are being brought online on the Cloudflare Worker.
     void ensureSession().then(
-      (e) => { if (live && e) setEnt(e); },
+      (e) => { if (live && e) { setEnt(e); void api.account().then((result) => { if (live) setAccount(result.account); }).catch(() => undefined); } },
       () => { if (live) setNotice("Reader account services are temporarily unavailable. The story remains readable."); }
     );
     void api.catalog().then(
@@ -140,7 +142,7 @@ export default function App() {
     const rec = recordFor(game);
     saveGame(rec);
     saved.current = rec;
-  }, [game, node, started, privileges]);
+  }, [game, node, started, privileges, account?.email]);
 
   /* Focus and scroll to new prose on every transition */
   useEffect(() => {
@@ -240,7 +242,7 @@ export default function App() {
     void revealHint();
   };
 
-  const buy = async (skuId: string, email: string, consent: boolean) => {
+  const finishAccountAuth = async (result: Awaited<ReturnType<typeof api.login>>) => {\n    setAccount(result.account);\n    setEnt({ privileges: result.privileges, lifetimeCents: result.lifetimeCents, restoreCodes: result.restoreCodes });\n    const remote = await api.progress().catch(() => ({ progress: null }));\n    if (remote.progress && (!saved.current || Date.parse(remote.progress.updatedAt) > saved.current.updatedAt)) {\n      dispatch({ type: "HYDRATE", state: remote.progress.state });\n      const rec = recordFor(remote.progress.state);\n      saveGame(rec); saved.current = rec; setStarted(true);\n      setNotice("Your reading progress was restored from your account.");\n    } else if (saved.current) {\n      await api.saveProgress(storyMeta.id, saved.current.state).catch(() => undefined);\n    }\n  };\n\n  const registerAccount = async (email: string, password: string, inviteCode: string) => {\n    const result = await api.register(email, password, inviteCode || undefined);\n    await finishAccountAuth(result);\n  };\n  const loginAccount = async (email: string, password: string) => {\n    const result = await api.login(email, password);\n    await finishAccountAuth(result);\n  };\n  const logoutAccount = async () => {\n    await api.logout();\n    setAccount(null);\n    const next = await ensureSession();\n    setEnt(next);\n  };\n\n  const buy = async (skuId: string, email: string, consent: boolean) => {
     setBusySku(skuId);
     setStoreError(null);
     try {
@@ -532,7 +534,7 @@ export default function App() {
       {sheet === "menu" && (
         <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onInstructions={() => { setSheet(null); setStarted(false); }} onClose={() => setSheet(null)} />
       )}
-      {sheet === "settings" && (
+      {sheet === "account" && (\n        <AccountSheet\n          account={account}\n          onRegister={registerAccount}\n          onLogin={loginAccount}\n          onLogout={logoutAccount}\n          onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }}\n          onClose={() => setSheet(null)}\n        />\n      )}\n      {sheet === "settings" && (
         <SettingsSheet
           theme={prefs.theme}
           reduceMotion={prefs.reduceMotion}
