@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Catalog, Entitlements } from "../lib/api";
+import type { StoryNode } from "../engine/types";
 import { ChapterBar } from "./ChapterBar";
 
 export function Sheet({
@@ -210,19 +211,22 @@ export function StoreSheet({
 }
 
 export function MenuSheet({
-  currentAct, privileges, onJump, onLocked, onClose
+  nodes, currentPage, privileges, onJump, onLocked, onClose
 }: {
-  currentAct: string | undefined;
+  nodes: StoryNode[];
+  currentPage: string;
   privileges: boolean;
-  onJump: (actId: string) => void;
+  onJump: (nodeId: string) => void;
   onLocked: () => void;
   onClose: () => void;
 }) {
   return (
-    <Sheet title="Menu" onClose={onClose}>
-      <p className="store-intro">Choose a chapter to continue reading.</p>
-      <ChapterBar currentAct={currentAct} privileges={privileges} onJump={onJump} onLocked={onLocked} />
-      {!privileges && <p className="lock-note">Your current chapter is available. Unlock full privileges to jump between all chapters.</p>}
+    <Sheet title="Story pages" onClose={onClose}>
+      <p className="store-intro">
+        Browse all numbered pages in the manuscript. Full privileges let you jump directly to any page.
+      </p>
+      <ChapterBar nodes={nodes} currentPage={currentPage} privileges={privileges} onJump={onJump} onLocked={onLocked} />
+      {!privileges && <p className="lock-note">You can read the story for free. Unlock full privileges to jump directly to another page.</p>}
     </Sheet>
   );
 }
