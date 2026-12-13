@@ -15,7 +15,7 @@ import { api, ensureSession, type Catalog, type Entitlements } from "./lib/api";
 import { ChoiceList, Paragraphs, SceneHeading } from "./components/Prose";
 import { Terminal } from "./components/Terminal";
 import { StoreSheet, SettingsSheet, MenuSheet } from "./components/Sheets";
-import { ChapterBar, HintBulb } from "./components/ChapterBar";
+import { HintBulb } from "./components/ChapterBar";
 import { UpdatePrompt, IosHint } from "./components/Pwa";
 import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
@@ -101,14 +101,14 @@ export default function App() {
   /* Theme: only readers with privileges may change it; everyone else follows the device. */
   useEffect(() => {
     const root = document.documentElement;
-    const effective = privileges ? prefs.theme : "system";
+    const effective = privileges ? prefs.theme : "dark";
     if (effective === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", effective);
     root.dataset.motion = prefs.reduceMotion ? "reduced" : "full";
     savePrefs(prefs);
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark =
-      effective === "dark" ||
+      effective === "dark" || effective === "cia" ||
       (effective === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (meta) meta.setAttribute("content", dark ? "#14120f" : "#f4efe4");
   }, [prefs, privileges]);
