@@ -1425,3 +1425,27 @@
   .achievement-card { padding-top: 40px; }
   .achievement-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* Menu and mobile hint panel */
+.menu-trigger { font-size: var(--step--1); }
+.hint-pop {
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(55dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 42px var(--space-4) var(--space-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hint-close {
+  position: absolute; top: 5px; right: 7px; width: 34px; height: 34px;
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+@media (max-width: 620px) {
+  .hint-pop {
+    position: fixed; top: calc(env(safe-area-inset-top) + 64px);
+    left: var(--space-3); right: var(--space-3); width: auto; max-width: none;
+    max-height: min(55dvh, 420px); z-index: 60;
+  }
+}
