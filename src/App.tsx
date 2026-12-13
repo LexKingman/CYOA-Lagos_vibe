@@ -142,6 +142,7 @@ export default function App() {
     const rec = recordFor(game);
     saveGame(rec);
     saved.current = rec;
+    if (account?.email) void api.saveProgress(storyMeta.id, game).catch(() => undefined);
   }, [game, node, started, privileges, account?.email]);
 
   /* Focus and scroll to new prose on every transition */
@@ -385,6 +386,7 @@ export default function App() {
             <p className="front-matter-welcome">Are you ready to land?</p>
           </section>
           <div className="title-actions">
+            <button type="button" className="btn btn--wide" onClick={() => setSheet("account")}>Reader account</button>
             <button type="button" className="btn btn--primary btn--wide" onClick={startNew}>
               Begin Mission
             </button>
@@ -399,6 +401,9 @@ export default function App() {
             is free until a dead end.
           </p>
         </div>
+        {sheet === "account" && (
+          <AccountSheet account={account} onRegister={registerAccount} onLogin={loginAccount} onLogout={logoutAccount} onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }} onClose={() => setSheet(null)} />
+        )}
         <IosHint />
       </div>
     );
