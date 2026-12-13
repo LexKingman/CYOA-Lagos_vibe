@@ -33,17 +33,15 @@ async function currentReader(request, env) {
   const session = await env.DB.prepare(
     `SELECT s.id AS session_id, s.reader_id, s.device_id
        FROM sessions s
+       LEFT JOIN devices d ON d.id = s.device_id
       WHERE s.token_hash = ?
         AND s.revoked_at IS NULL
         AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        AND (s.device_id IS NULL OR d.revoked_at IS NULL)
       LIMIT 1`
   ).bind(tokenHash).first();
 
   if (!session) return null;
-
-  await env.DB.prepare(
-    "UPDATE sessions SET created_at = created_at WHERE id = ?"
-  ).bind(session.session_id).run();
 
   if (session.device_id) {
     await env.DB.prepare(
@@ -70,17 +68,11 @@ async function entitlements(readerId, env) {
      WHERE pe.reader_id = ?`
   ).bind(readerId).first();
 
-  const codes = await env.DB.prepare(
-    `SELECT code_hint FROM restore_codes
-      WHERE reader_id = ? AND revoked_at IS NULL
-        AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-      ORDER BY created_at DESC LIMIT 5`
-  ).bind(readerId).all();
-
   return {
     privileges: Number(totals?.patron_net ?? 0) > 0,
     lifetimeCents: Math.max(0, Number(totals?.lifetime_cents ?? 0)),
-    restoreCodes: (codes.results ?? []).map((row) => row.code_hint).filter(Boolean)
+    // Restore codes are shown only once when created; only their hashes are stored.
+    restoreCodes: []
   };
 }
 
