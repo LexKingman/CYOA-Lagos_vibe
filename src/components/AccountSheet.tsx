@@ -12,7 +12,7 @@ export function AccountSheet({
   onClose
 }: {
   account: ReaderAccount | null;
-  onRegister: (email: string, password: string, inviteCode: string) => Promise<void>;
+  onRegister: (email: string, password: string) => Promise<void>;
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => Promise<void>;
   onRevoke: (id: string) => Promise<void>;
@@ -21,7 +21,6 @@ export function AccountSheet({
   const [mode, setMode] = useState<"login" | "register">("register");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -34,7 +33,7 @@ export function AccountSheet({
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
-      if (mode === "register") await onRegister(email.trim(), password, inviteCode.trim());
+      if (mode === "register") await onRegister(email.trim(), password);
       else await onLogin(email.trim(), password);
       setPassword("");
       setMessage("Your account is ready on this device.");
@@ -79,10 +78,6 @@ export function AccountSheet({
             <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             <label htmlFor="account-password">Password</label>
             <input id="account-password" type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={10} maxLength={128} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 10 characters" />
-            {mode === "register" && <>
-              <label htmlFor="account-invite">Beta invite code <span className="quiet">if you were given one</span></label>
-              <input id="account-invite" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} autoComplete="off" />
-            </>}
             {error && <p className="form-error" role="alert">{error}</p>}
             {message && <p className="owned-note" role="status">{message}</p>}
             <button type="submit" className="btn btn--primary btn--wide" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button>
