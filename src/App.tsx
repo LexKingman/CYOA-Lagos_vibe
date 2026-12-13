@@ -14,14 +14,14 @@ import {
 import { api, ensureSession, type Catalog, type Entitlements } from "./lib/api";
 import { ChoiceList, Paragraphs, SceneHeading } from "./components/Prose";
 import { Terminal } from "./components/Terminal";
-import { StoreSheet, SettingsSheet } from "./components/Sheets";
+import { StoreSheet, SettingsSheet, MenuSheet } from "./components/Sheets";
 import { ChapterBar, HintBulb } from "./components/ChapterBar";
 import { UpdatePrompt, IosHint } from "./components/Pwa";
 import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
 import { AchievementPopup } from "./components/AchievementPopup";
 
-type SheetKind = "store" | "settings" | null;
+type SheetKind = "store" | "settings" | "menu" | null;
 
 const ctx = { getNode, start: storyMeta.start };
 const BOOK_TITLE = storyMeta.title;
@@ -59,7 +59,6 @@ export default function App() {
   const [muted, setMuted] = useState(audio.isMuted());
   const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
 
-  const depth = useRef(0);
   const lastRevision = useRef(game.revision);
   const saved = useRef<SaveRecord | null>(loadSave());
   const privileges = ent?.privileges ?? false;
@@ -135,25 +134,6 @@ export default function App() {
     };
   }, []);
 
-  /* Browser back retraces choices, but only while rewinding is allowed. */
-  useEffect(() => {
-    history.replaceState({ depth: 0 }, "");
-    function onPop(e: PopStateEvent) {
-      const d = (e.state as { depth?: number } | null)?.depth;
-      const atDeadEnd = node?.kind === "gameover";
-      if (typeof d === "number" && d < depth.current && !atDeadEnd) {
-        const steps = depth.current - d;
-        for (let i = 0; i < steps; i++) dispatch({ type: "BACK" });
-        depth.current = d;
-      } else {
-        history.pushState({ depth: depth.current }, "");
-        if (atDeadEnd) setSheet("store");
-      }
-    }
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [node?.kind]);
-
   /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
   useEffect(() => {
     if (!started || !node) return;
@@ -173,28 +153,20 @@ export default function App() {
     setHint(null);
   }, [game.revision, started]);
 
-  const pushDepth = () => {
-    depth.current += 1;
-    history.pushState({ depth: depth.current }, "");
-  };
-
   const choose = (target: string) => {
     if (!getNode(target)) return;
     dispatch({ type: "CHOOSE", target });
-    pushDepth();
   };
 
   const continuePage = () => {
     if (!node?.continuation || !getNode(node.continuation.target)) return;
     dispatch({ type: "CONTINUE" });
-    pushDepth();
   };
 
   const followTerminalLink = () => {
     const target = node?.terminalLink?.target;
     if (!target || !getNode(target)) return;
     dispatch({ type: "TERMINAL_LINK", target });
-    pushDepth();
   };
 
   const back = () => {
@@ -203,13 +175,10 @@ export default function App() {
       setSheet("store");
       return;
     }
-    if (depth.current > 0) window.history.back();
-    else dispatch({ type: "BACK" });
+    dispatch({ type: "BACK" });
   };
 
   const resetRun = () => {
-    depth.current = 0;
-    history.replaceState({ depth: 0 }, "");
     dispatch({ type: "RESET" });
   };
 
@@ -224,8 +193,6 @@ export default function App() {
     const rec = saved.current;
     if (!rec) return startNew();
     dispatch({ type: "HYDRATE", state: rec.state });
-    depth.current = 0;
-    history.replaceState({ depth: 0 }, "");
     setStarted(true);
   };
 
@@ -239,8 +206,7 @@ export default function App() {
     try {
       const e = await api.spendRewind();
       setEnt(e);
-      if (depth.current > 0) window.history.back();
-      else dispatch({ type: "BACK" });
+      dispatch({ type: "BACK" });
     } catch {
       setStoreError("That rewind could not be confirmed. Check your connection.");
       setSheet("store");
@@ -253,7 +219,6 @@ export default function App() {
     const target = entryForAct(actId);
     if (!target) return;
     dispatch({ type: "JUMP", target });
-    pushDepth();
   };
 
   const revealHint = async () => {
@@ -270,6 +235,11 @@ export default function App() {
     } finally {
       setHintLoading(false);
     }
+  };
+
+  const toggleHint = () => {
+    if (hint !== null) { setHint(null); return; }
+    void revealHint();
   };
 
   const buy = async (skuId: string, email: string, consent: boolean) => {
@@ -319,7 +289,7 @@ export default function App() {
       const url = new URL(window.location.href);
       url.searchParams.delete("checkout");
       url.searchParams.delete("ref");
-      history.replaceState({ depth: depth.current }, "", url.pathname + url.search);
+      window.history.replaceState(null, "", url.pathname + url.search);
       setNotice("Test payment complete.");
     } catch {
       setStoreError("That checkout reference is no longer valid.");
@@ -401,7 +371,7 @@ export default function App() {
           type="button"
           className="icon-btn"
           onClick={back}
-          disabled={game.history.length <= 1}
+          disabled={game.history.length <= 1 || node?.kind === "gameover"}
           aria-label="Go back one choice"
         >
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -410,13 +380,15 @@ export default function App() {
           <span className="btn-label">Back</span>
         </button>
         <span className="wordmark">{BOOK_TITLE}</span>
+        <button type="button" className="icon-btn menu-trigger" onClick={() => setSheet("menu")} aria-label="Open menu">Menu</button>
         {node && !terminal && (
           <HintBulb
             privileges={privileges}
             hasHint={hint === null ? null : hint.length > 0}
-            hint={hint || null}
+            hint={hint}
             loading={hintLoading}
-            onReveal={revealHint}
+            onReveal={toggleHint}
+            onClose={() => setHint(null)}
             onLocked={() => setSheet("store")}
           />
         )}
@@ -458,16 +430,6 @@ export default function App() {
           </svg>
         </button>
       </header>
-
-      <ChapterBar
-        currentAct={currentAct}
-        privileges={privileges}
-        onJump={jumpToAct}
-        onLocked={() => {
-          setStoreError("Jumping between chapters is part of full privileges.");
-          setSheet("store");
-        }}
-      />
 
       {notice && (
         <div className="notice" role="status">
@@ -552,6 +514,9 @@ export default function App() {
           busy={busySku}
           error={storeError}
         />
+      )}
+      {sheet === "menu" && (
+        <MenuSheet currentAct={currentAct} privileges={privileges} onJump={(actId) => { jumpToAct(actId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between chapters."); setSheet("store"); }} onClose={() => setSheet(null)} />
       )}
       {sheet === "settings" && (
         <SettingsSheet
