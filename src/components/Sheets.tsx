@@ -74,7 +74,7 @@ export function StoreSheet({
 }: {
   catalog: Catalog | null;
   entitlements: Entitlements | null;
-  onBuy: (skuId: string, email: string, consent: boolean) => void;
+  onBuy: (skuId: string, email: string, consent: boolean, amount?: string) => void;
   onRestore: (code: string) => void;
   onStubRef: (ref: string) => void;
   onClose: () => void;
@@ -84,6 +84,7 @@ export function StoreSheet({
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [code, setCode] = useState("");
+  const [tipAmount, setTipAmount] = useState("");
   const params = new URLSearchParams(window.location.search);
   const stubRef = params.get("checkout") === "stub" ? params.get("ref") : null;
   const owns = entitlements?.privileges ?? false;
@@ -163,14 +164,14 @@ export function StoreSheet({
                   <p>{sku.blurb}</p>
                 </div>
                 <div className="sku-buy">
-                  <span className="price">${(sku.amount / 100).toFixed(2)}</span>
+                  {sku.kind === "patron" ? <span className="price">₦{sku.amount}</span> : <label className="tip-amount" htmlFor="tip-amount">₦ <input id="tip-amount" type="number" inputMode="decimal" min="1" step="0.01" value={tipAmount} onChange={(e) => setTipAmount(e.target.value)} placeholder="Enter amount" /></label>}
                   <button
                     type="button"
                     className={sku.kind === "tip" ? "btn btn--quiet" : "btn btn--primary"}
-                    onClick={() => onBuy(sku.id, email.trim(), consent)}
-                    disabled={busy !== null || owned}
+                    onClick={() => onBuy(sku.id, email.trim(), consent, sku.kind === "tip" ? (Number(tipAmount) > 0 ? Number(tipAmount).toFixed(2) : undefined) : undefined)}
+                    disabled={busy !== null || owned || (sku.kind === "tip" && !(Number(tipAmount) > 0))}
                   >
-                    {owned ? "Active" : busy === sku.id ? "Opening…" : sku.kind === "tip" ? "Tip" : "Unlock"}
+                    {owned ? "Active" : busy === sku.id ? "Opening…" : sku.kind === "tip" ? "Send tip" : "Unlock"}
                   </button>
                 </div>
               </li>
@@ -203,8 +204,7 @@ export function StoreSheet({
       </form>
 
       <p className="fineprint">
-        Payments are created on the server and confirmed by webhook. This build uses the stub
-        provider; Bachs keys are not present.
+        Payments are confirmed by the payment provider before access is granted.
       </p>
     </Sheet>
   );
