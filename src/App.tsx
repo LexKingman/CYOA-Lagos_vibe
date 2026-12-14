@@ -183,7 +183,7 @@ export default function App() {
     let live = true;
     void api.account().then((result) => { if (live) setAccount(result.account); }).catch(() => undefined);
     return () => { live = false; };
-  }, [sheet]);
+  }, [sheet, account?.email]);
 
   /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
   useEffect(() => {
@@ -460,6 +460,21 @@ export default function App() {
         </div>
         {sheet === "account" && (
           <AccountSheet account={account} onRegister={registerAccount} onLogin={loginAccount} onLogout={logoutAccount} onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }} onClose={() => setSheet(null)} />
+        )}
+        {sheet === "store" && (
+          <StoreSheet
+            catalog={catalog}
+            entitlements={ent}
+            account={account}
+            onBuy={buy}
+            onRestore={restore}
+            onIssueRestoreCode={issueRestoreCode}
+            initialRestoreCode={restoreCodeFromPayment}
+            onStubRef={completeStub}
+            onClose={() => { setSheet(null); setStoreError(null); }}
+            busy={busySku}
+            error={storeError}
+          />
         )}
         <IosHint />
       </div>
