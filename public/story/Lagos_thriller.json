@@ -23,15 +23,27 @@
       ],
       "media": {
         "image": {
-          "src": "/media/demo/arrival-hall.png",
-          "alt": "A dusk terminal window at Lagos airport, silhouetted travellers waiting below.",
+          "src": "/media/video/Airport.gif",
+          "alt": "Animated airport arrival scene at Murtala Muhammed International Airport.",
           "caption": "MMIA arrivals, 4:30 PM."
         },
         "audio": [
           {
-            "src": "/media/demo/arrival-hall.wav",
-            "paragraph": 1,
+            "src": "/media/audio/Airport tone.mp3",
+            "paragraph": 2,
             "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Airport announcements.mp3",
+            "paragraph": 2,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Airport walking.mp3",
+            "paragraph": 4,
+            "sentence": 4,
             "volume": 0.7
           }
         ]
