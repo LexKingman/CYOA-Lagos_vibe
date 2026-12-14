@@ -74,7 +74,10 @@ export function CueParagraph({
     return <p className={dropCap ? "para drop-cap" : "para"}>{renderInlineText(text)}</p>;
   }
 
-  for (const cue of mine) audio.preload(cue.src);
+  for (const cue of mine) {
+    audio.preload(cue.src);
+    for (const clip of cue.then ?? []) audio.preload(clip.src);
+  }
 
   return (
     <p className={dropCap ? "para drop-cap" : "para"}>
