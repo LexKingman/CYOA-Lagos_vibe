@@ -1650,7 +1650,17 @@
           "label": "Continue to page 221",
           "target": "page-221"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Ayo’s crashout after Sunday was killed.mp3",
+            "paragraph": 2,
+            "sentence": 1,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-144",
