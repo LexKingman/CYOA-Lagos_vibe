@@ -54,6 +54,7 @@ export default function App() {
   const [account, setAccount] = useState<ReaderAccount | null>(null);
   const [busySku, setBusySku] = useState<string | null>(null);
   const [storeError, setStoreError] = useState<string | null>(null);
+  const [restoreCodeFromPayment, setRestoreCodeFromPayment] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [rewindBusy, setRewindBusy] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -121,19 +122,68 @@ export default function App() {
 
   useEffect(() => {
     let live = true;
-    // Keep catalogue loading independent from reader-session availability.
-    // The storefront can display server-owned prices even while account services
-    // are being brought online on the Cloudflare Worker.
-    void ensureSession().then(
-      (e) => { if (live && e) { setEnt(e); void api.account().then((result) => { if (live) setAccount(result.account); }).catch(() => undefined); } },
-      () => { if (live) setNotice("Reader account services are temporarily unavailable. The story remains readable."); }
-    );
+    const paymentReturned = new URLSearchParams(window.location.search).get("payment") === "success";
+    if (paymentReturned) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("payment");
+      window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search);
+      setNotice("Payment returned successfully. Confirming it with the payment provider…");
+    }
+    void ensureSession().then(async (e) => {
+      if (!live || !e) return;
+      setEnt(e);
+      const accountResult = await api.account().catch(() => null);
+      if (!live) return;
+      if (accountResult) setAccount(accountResult.account);
+      if (!paymentReturned) return;
+
+      // The browser may return before Bachs has delivered its signed webhook.
+      // Wait for the server-side entitlement before issuing a recovery code.
+      let confirmed = e.privileges;
+      for (let attempt = 0; !confirmed && attempt < 15 && live; attempt++) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        if (!live) return;
+        const latest = await api.entitlements().catch(() => null);
+        if (latest) {
+          setEnt(latest);
+          confirmed = latest.privileges;
+        }
+      }
+      if (!live) return;
+      if (!confirmed) {
+        setNotice("Your payment is still being confirmed. Open Support again in a moment; your purchase will appear once confirmation arrives.");
+        setSheet("store");
+        return;
+      }
+      if (!accountResult?.account.email) {
+        try {
+          const result = await api.issueRestoreCode();
+          if (!live) return;
+          setRestoreCodeFromPayment(result.code);
+          setNotice("Payment confirmed. Your recovery code is ready—save it somewhere safe.");
+        } catch {
+          if (live) setNotice("Payment confirmed. Open Support and choose Create recovery code to secure your purchase.");
+        }
+      } else {
+        setNotice("Payment confirmed. Your purchase is linked to your reader account.");
+      }
+      if (live) setSheet("store");
+    }).catch(() => {
+      if (live) setNotice("Reader account services are temporarily unavailable. The story remains readable.");
+    });
     void api.catalog().then(
       (c) => { if (live) setCatalog(c); },
       () => { if (live) setNotice("Catalogue prices are temporarily unavailable. Please try again shortly."); }
     );
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    if (sheet !== "account" || !account?.email) return;
+    let live = true;
+    void api.account().then((result) => { if (live) setAccount(result.account); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [sheet]);
 
   /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
   useEffect(() => {
@@ -568,6 +618,7 @@ export default function App() {
           onBuy={buy}
           onRestore={restore}
           onIssueRestoreCode={issueRestoreCode}
+          initialRestoreCode={restoreCodeFromPayment}
           onStubRef={completeStub}
           onClose={() => {
             setSheet(null);
