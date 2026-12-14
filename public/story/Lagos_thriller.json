@@ -392,6 +392,16 @@
       "terminalLink": {
         "target": "page-1",
         "label": "Return to Page 1"
+      },
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 5,
+            "sentence": 2,
+            "volume": 0.7
+          }
+        ]
       }
     },
     {
