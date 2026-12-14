@@ -94,17 +94,19 @@
 /* CIA dossier template: restrained intelligence-file palette. */
 :root[data-theme="cia"] {
   color-scheme: dark;
-  --paper: #0d1721;
-  --paper-raised: #142331;
-  --ink: #dce6eb;
-  --ink-soft: #aabac4;
-  --ink-faint: #8295a2;
-  --rule: #293d4c;
-  --rule-strong: #3d5868;
-  --act-1: #8caeaa;
-  --act-2: #a8b6a0;
-  --act-3: #8ea7c2;
-  --accent-ink: #09141b;
-  --danger: #df8e7c;
-  --shadow-page: 0 1px 3px rgba(0, 0, 0, 0.45);
+  /* Intelligence-file palette: charcoal field folders, aged paper, olive and brass. */
+  --paper: #171a14;
+  --paper-raised: #22261d;
+  --ink: #e8e2d1;
+  --ink-soft: #c0b99f;
+  --ink-faint: #918a73;
+  --rule: #3b4030;
+  --rule-strong: #62664b;
+  --act-1: #b59a5a;
+  --act-2: #87916a;
+  --act-3: #a17b61;
+  --accent: #b59a5a;
+  --accent-ink: #17180f;
+  --danger: #c77d67;
+  --shadow-page: 0 8px 26px rgba(0, 0, 0, 0.28);
 }
