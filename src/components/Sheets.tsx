@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Catalog, Entitlements } from "../lib/api";
+import type { Catalog, Entitlements, ReaderAccount } from "../lib/api";
 import type { StoryNode } from "../engine/types";
 import { ChapterBar } from "./ChapterBar";
 
@@ -65,6 +65,7 @@ export function Sheet({
 export function StoreSheet({
   catalog,
   entitlements,
+  account,
   onBuy,
   onRestore,
   onStubRef,
@@ -74,6 +75,7 @@ export function StoreSheet({
 }: {
   catalog: Catalog | null;
   entitlements: Entitlements | null;
+  account: ReaderAccount | null;
   onBuy: (skuId: string, email: string, consent: boolean, amount?: string) => void;
   onRestore: (code: string) => void;
   onStubRef: (ref: string) => void;
@@ -119,6 +121,10 @@ export function StoreSheet({
           {entitlements?.restoreCodes.map((c) => (
             <code key={c} className="restore-code">{c}</code>
           ))}
+        </div>
+      ) : account ? (
+        <div className="checkout-fields">
+          <p className="form-hint">Checkout will use your reader account email: <strong>{account.email}</strong></p>
         </div>
       ) : (
         <div className="checkout-fields">
