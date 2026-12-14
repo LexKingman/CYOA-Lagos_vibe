@@ -1392,7 +1392,17 @@
           "label": "Continue to page 150",
           "target": "page-150"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Cricket ambience.mp3",
+            "paragraph": 0,
+            "sentence": 3,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-115",
