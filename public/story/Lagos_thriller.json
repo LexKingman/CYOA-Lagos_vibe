@@ -132,7 +132,29 @@
           "label": "Continue to page 93",
           "target": "page-93"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gas leak.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7,
+            "then": [
+              {
+                "src": "/media/audio/Explosion.mp3",
+                "volume": 0.7
+              }
+            ]
+          },
+          {
+            "src": "/media/audio/Walking in sludge .mp3",
+            "paragraph": 2,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-7",
