@@ -121,27 +121,26 @@ is not implemented.
 
 ## Cloudflare D1 setup
 
-The SQL migration in `migrations/0001_initial_schema.sql` creates the reader, device,
-session, email-token, checkout, purchase-event, restore-code, webhook-event, consent, and
-reader-progress tables. Committing this file does not create a database or run the migration.
+The SQL migrations in `migrations/` create and evolve the reader, device, session,
+checkout, purchase-event, restore-code, webhook-event, consent, and reader-progress tables.
+Committing a migration does not run it against D1.
 
-Create the D1 database in the Cloudflare dashboard or with:
-
-```bash
-npx wrangler d1 create of-kin-and-gold-db
-```
-
-Copy the returned database ID into a `d1_databases` binding in `wrangler.jsonc`, using
-binding name `DB` and migrations directory `migrations`. Then apply the migration to the
-remote database:
+This repository is currently configured to use the `of-kin-and-gold-db2` database with
+binding name `DB`. Apply all pending migrations to that configured remote database before
+deploying Worker code that depends on them:
 
 ```bash
-npx wrangler d1 migrations apply of-kin-and-gold-db --remote
+npx wrangler d1 migrations apply of-kin-and-gold-db2 --remote
 ```
 
-The database and migration are separate from Worker deployment. Deploying the Worker does
-not automatically create the D1 database or apply SQL migrations. Do not run the migration
-against production until the database binding has been added and checked.
+Migration `0006_checkout_device_binding.sql` associates each new checkout with the device
+session that initiated it. Existing purchases remain associated with their original reader
+record, and existing recovery-code records are used to backfill a device association where
+one is already known.
+
+The database and migrations are separate from Worker deployment. Deploying the Worker does
+not automatically apply SQL migrations. Confirm the database binding before applying
+migrations to production.
 
 ## Prices and products
 
