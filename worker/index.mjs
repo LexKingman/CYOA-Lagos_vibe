@@ -202,7 +202,8 @@ async function createBachsCheckout(request, env, reader, url) {
     .bind(result.checkout_id, checkoutRowId).run();
   return json({ url: result.checkout_url, reference, provider: "bachs" });
 }
-\nasync function entitlements(readerId, env) {
+
+async function entitlements(readerId, env) {
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN pe.event_type='payment_succeeded' THEN pe.amount_minor WHEN pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS lifetime_cents,
@@ -293,14 +294,19 @@ async function login(request, env, reader) {
   return json({ account: await accountInfo(target.id, env), ...(await entitlements(target.id, env)) });
 }
 async function handleApi(request, env, url) {
-  if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });\n  if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
+  if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
+  if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
   if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
 
   if (!env.DB) return json({ error: "Database unavailable." }, 503);
   const reader = await currentReader(request, env);
   if (url.pathname.startsWith("/api/auth/") && !reader) return json({ error: "A valid reader session is required." }, 401);
 
-  if (url.pathname === "/api/checkout" && request.method === "POST") {\n    if (!reader) return json({ error: "A valid reader session is required." }, 401);\n    return createBachsCheckout(request, env, reader, url);\n  }\n  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
+  if (url.pathname === "/api/checkout" && request.method === "POST") {
+    if (!reader) return json({ error: "A valid reader session is required." }, 401);
+    return createBachsCheckout(request, env, reader, url);
+  }
+  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
   if (url.pathname === "/api/auth/login" && request.method === "POST") return login(request, env, reader);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") {
     await env.DB.batch([
