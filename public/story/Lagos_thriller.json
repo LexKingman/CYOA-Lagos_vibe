@@ -636,7 +636,29 @@
           "label": "Continue to page 33",
           "target": "page-33"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Car driving by.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Car driving by second.mp3",
+            "paragraph": 2,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Car driving by third.mp3",
+            "paragraph": 3,
+            "sentence": 3,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-43",
