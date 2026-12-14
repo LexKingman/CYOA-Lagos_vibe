@@ -74,6 +74,7 @@ export const api = {
   stubComplete: (reference: string) =>
     call<Entitlements>("/api/checkout/stub-complete", { method: "POST", body: JSON.stringify({ reference }) }),
   restore: (code: string) => call<Entitlements>("/api/restore", { method: "POST", body: JSON.stringify({ code }) }),
+  issueRestoreCode: () => call<{ code: string }>("/api/restore-code", { method: "POST" }),
   hint: (nodeId: string) => call<{ hint: string }>(`/api/hint?node=${encodeURIComponent(nodeId)}`),
   spendRewind: () => call<Entitlements>("/api/rewinds/spend", { method: "POST" })
 };
