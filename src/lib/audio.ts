@@ -14,6 +14,7 @@ let muted = false;
 let master: GainNode | null = null;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 const played = new Set<string>();
+const active = new Set<string>();
 
 try {
   muted = localStorage.getItem("lantern.muted") === "1";
@@ -87,13 +88,15 @@ export const audio = {
     if (muted || !unlocked) return false;
     const c = context();
     if (!c || !master) return false;
-    if (key && cue.once !== false) {
-      if (played.has(key)) return false;
-      played.add(key);
-    }
+    // A cue already in progress must continue uninterrupted if its sentence
+    // re-enters view. Once it ends, a later re-entry may start it again.
+    if (key && active.has(key)) return false;
+    if (key && cue.once === true && played.has(key)) return false;
+    if (key) active.add(key);
+
     const buffer = await this.preload(cue.src);
     if (!buffer) {
-      if (key) played.delete(key); // let a later visit retry a file that failed to load
+      if (key) active.delete(key);
       return false;
     }
     const source = c.createBufferSource();
@@ -101,11 +104,16 @@ export const audio = {
     const gain = c.createGain();
     gain.gain.value = Math.max(0, Math.min(1, cue.volume ?? 1));
     source.connect(gain).connect(master);
+    source.onended = () => {
+      if (!key) return;
+      active.delete(key);
+      if (cue.once === true) played.add(key);
+    };
     source.start(c.currentTime + (cue.delay ?? 0));
     return true;
   },
 
-  /** Forget what has played, so a rewind or restart replays cues. */
+  /** Forget completed one-shot cues, so a rewind or restart can replay them. */
   resetPlayed(prefix?: string) {
     if (!prefix) {
       played.clear();
