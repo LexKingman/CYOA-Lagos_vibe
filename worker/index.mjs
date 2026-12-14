@@ -63,7 +63,7 @@ async function currentReader(request, env) {
 }
 
 function decimalToMinor(value) {
-  if (typeof value !== "string" || !/^\\d{1,9}(?:\\.\\d{1,2})?$/.test(value)) return null;
+  if (typeof value !== "string" || !/^\d{1,9}(?:\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
   return Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
 }
@@ -85,7 +85,7 @@ async function verifyBachsWebhook(request, rawBody, secret) {
   const parts = header.split(",");
   const timestampPart = parts.find((part) => part.trim().startsWith("t="));
   const timestamp = timestampPart?.trim().slice(2) ?? "";
-  if (!/^\\d{1,12}$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  if (!/^\d{1,12}$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const signatures = parts.map((part) => part.trim()).filter((part) => part.startsWith("v1=")).map((part) => part.slice(3));
   if (!signatures.length) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
