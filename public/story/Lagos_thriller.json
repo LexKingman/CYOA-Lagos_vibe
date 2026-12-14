@@ -1736,7 +1736,29 @@
           "label": "The Struggle: You try to knock him out, hopefully he wakes up calmer",
           "target": "page-209"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Ac hum.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 4,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Sunday’s scream after Ayo’s death.mp3",
+            "paragraph": 9,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-154",
