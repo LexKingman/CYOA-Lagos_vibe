@@ -975,7 +975,23 @@
       "title": "THE END OF THE ASSET",
       "text": "The red dot of your laser sight is no longer alone. Two more crimson pinpricks appear on Danfuga’s chest, dancing over his heart. They aren't yours.\n\n\"Wait—\" you breathe into the comms, but the line is dead. The Agency has already cut your feed. In the silence of your earpiece, you hear the finality of a dial tone.\n\nThe glass of the penthouse window doesn't shatter—it disintegrates into a fine mist as high-velocity rounds from the adjacent rooftop tear through the room. Danfuga is jerked backward, his body a ragdoll under the impact of the synchronized fire. He’s dead before he hits the mahogany floor, the secret of Operation Sundown dying in his throat.\n\nYou dive for the mahogany desk, your heart hammering against your ribs. \"Abort! I'm an Agency Asset! Identity Code: Sierra-Tango-9!\" you scream into the void.\n\nNo one is listening. To the Agency, you aren't Toby Morgan anymore. You are a compromised variable. A tool that caught a glimpse of the blueprint. A flash-bang clears the threshold of the balcony, turning the world into a screaming white void. You try to raise your weapon, but your vision is a blur of heat and shadow. You hear the rhythmic thud-thud-thud of suppressed rifles entering the room.\n\n\"Target confirmed,\" a cold, unfamiliar voice says. \"Clean-up in progress.\"\n\nYour last thought isn't about the mission or the country. It’s about the silver handchain in the safehouse. You finally understand why Chidi’s chain was broken. He didn't lose it in a fight. He broke it trying to get away from the people you called family. The floor feels cold. The smell of Davidoff cigars and cordite is the last thing you know.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 6,
+            "sentence": 5,
+            "volume": 0.7,
+            "then": [
+              {
+                "src": "/media/audio/Gunshot.mp3",
+                "volume": 0.7
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "page-70",
