@@ -3,12 +3,12 @@ export interface Sku {
   kind: "patron" | "tip";
   name: string;
   blurb: string;
-  amount: number;
+  amount: string | null;
   currency: string;
 }
 export interface Catalog { currency: string; policyVersion: string; skus: Sku[]; }
 export interface Entitlements { privileges: boolean; lifetimeCents: number; restoreCodes: string[]; }
-export interface CheckoutInput { skuId: string; email?: string; consent?: boolean; }
+export interface CheckoutInput { skuId: string; amount?: string; email?: string; consent?: boolean; }
 export interface ReaderDevice { id: string; label: string; createdAt: string; lastSeenAt: string; active: number; }
 export interface ReaderAccount { email: string | null; emailVerified: boolean; devices: ReaderDevice[]; maxDevices: number; }
 export interface AccountResult extends Entitlements { account: ReaderAccount; }
