@@ -1770,7 +1770,23 @@
           "label": "Continue to page 55",
           "target": "page-55"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Lagos Traffic sound.m4a",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Car driving by third.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-155",
