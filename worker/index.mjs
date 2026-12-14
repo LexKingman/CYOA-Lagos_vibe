@@ -207,10 +207,66 @@ async function entitlements(readerId, env) {
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN pe.event_type='payment_succeeded' THEN pe.amount_minor WHEN pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS lifetime_cents,
-       COALESCE(SUM(CASE WHEN c.sku_id='patron' AND pe.event_type='payment_succeeded' THEN pe.amount_minor WHEN c.sku_id='patron' AND pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS patron_net
+       COALESCE(SUM(CASE WHEN c.sku_id='patron' AND pe.event_type='payment_succeeded' AND NOT EXISTS (
+         SELECT 1 FROM restore_codes rc WHERE rc.checkout_id=c.id AND rc.revoked_at IS NULL
+       ) THEN pe.amount_minor WHEN c.sku_id='patron' AND pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS patron_net
      FROM purchase_events pe JOIN checkouts c ON c.id=pe.checkout_id WHERE pe.reader_id=?`
   ).bind(readerId).first();
-  return { privileges: Number(totals?.patron_net ?? 0) > 0, lifetimeCents: Math.max(0, Number(totals?.lifetime_cents ?? 0)), restoreCodes: [] };
+  const transferred = await env.DB.prepare(
+    `SELECT 1 FROM restore_codes rc JOIN checkouts c ON c.id=rc.checkout_id
+       JOIN purchase_events pe ON pe.checkout_id=c.id AND pe.event_type='payment_succeeded'
+      WHERE rc.reader_id=? AND rc.revoked_at IS NULL AND c.status='paid' AND c.sku_id='patron'
+        AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
+      LIMIT 1`
+  ).bind(readerId).first();
+  return { privileges: Number(totals?.patron_net ?? 0) > 0 || Boolean(transferred), lifetimeCents: Math.max(0, Number(totals?.lifetime_cents ?? 0)), restoreCodes: [] };
+}
+async function issueRestoreCode(reader, env) {
+  const purchase = await env.DB.prepare(
+    `SELECT c.id FROM checkouts c JOIN purchase_events pe ON pe.checkout_id=c.id
+      WHERE c.reader_id=? AND c.sku_id='patron' AND c.status='paid' AND pe.event_type='payment_succeeded'
+        AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
+      ORDER BY pe.occurred_at DESC LIMIT 1`
+  ).bind(reader.readerId).first();
+  if (!purchase) return json({ error: "No confirmed Full Privileges purchase was found." }, 404);
+  const code = randomToken(12).replace(/-/g, "").slice(0, 16).toUpperCase();
+  const codeHash = await sha256(code);
+  const existing = await env.DB.prepare("SELECT id FROM restore_codes WHERE checkout_id=?").bind(purchase.id).first();
+  if (existing) {
+    await env.DB.prepare(
+      "UPDATE restore_codes SET reader_id=?, code_hash=?, current_device_id=?, revoked_at=NULL, expires_at=NULL, last_used_at=NULL WHERE id=?"
+    ).bind(reader.readerId, codeHash, reader.deviceId, existing.id).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO restore_codes (id, reader_id, checkout_id, code_hash, current_device_id) VALUES (?, ?, ?, ?, ?)"
+    ).bind(crypto.randomUUID(), reader.readerId, purchase.id, codeHash, reader.deviceId).run();
+  }
+  return json({ code: code.match(/.{1,8}/g).join("-") });
+}
+async function restorePurchase(request, env, reader) {
+  const body = await request.json().catch(() => ({}));
+  const code = typeof body.code === "string" ? body.code.replace(/[^a-z0-9]/gi, "").toUpperCase() : "";
+  if (!/^[A-Z0-9]{16}$/.test(code)) return json({ error: "No purchase matches that code." }, 400);
+  const ipHash = await sha256(request.headers.get("cf-connecting-ip") ?? "unknown");
+  const attemptCount = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM auth_attempts WHERE ip_hash=? AND email_hash=? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-15 minutes')"
+  ).bind(ipHash, await sha256("restore-code-attempts")).first();
+  if (Number(attemptCount?.total ?? 0) >= 10) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
+  await env.DB.prepare("INSERT INTO auth_attempts (id, ip_hash, email_hash) VALUES (?, ?, ?)").bind(crypto.randomUUID(), ipHash, await sha256("restore-code-attempts")).run();
+  const codeHash = await sha256(code);
+  const match = await env.DB.prepare(
+    `SELECT rc.id FROM restore_codes rc JOIN checkouts c ON c.id=rc.checkout_id
+      JOIN purchase_events pe ON pe.checkout_id=c.id AND pe.event_type='payment_succeeded'
+      WHERE rc.code_hash=? AND rc.revoked_at IS NULL AND c.status='paid' AND c.sku_id='patron'
+        AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
+      LIMIT 1`
+  ).bind(codeHash).first();
+  if (!match) return json({ error: "No purchase matches that code." }, 404);
+  const updated = await env.DB.prepare(
+    "UPDATE restore_codes SET reader_id=?, current_device_id=?, last_used_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND code_hash=? AND revoked_at IS NULL"
+  ).bind(reader.readerId, reader.deviceId, match.id, codeHash).run();
+  if (!updated.meta.changes) return json({ error: "That code has already moved. Try again." }, 409);
+  return json(await entitlements(reader.readerId, env));
 }
 async function accountInfo(readerId, env) {
   const reader = await env.DB.prepare(
@@ -352,6 +408,8 @@ async function handleApi(request, env, url) {
     ).bind(crypto.randomUUID(), reader.readerId, body.storyVersion.slice(0, 80), JSON.stringify(body.state)).run();
     return json({ ok: true });
   }
+  if (url.pathname === "/api/restore" && request.method === "POST") return restorePurchase(request, env, reader);
+  if (url.pathname === "/api/restore-code" && request.method === "POST") return issueRestoreCode(reader, env);
   if (url.pathname === "/api/entitlements" && request.method === "GET") return json(await entitlements(reader.readerId, env));
   if (url.pathname === "/api/hint" && request.method === "GET") {
     const access = await entitlements(reader.readerId, env);
