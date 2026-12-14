@@ -551,6 +551,7 @@ export default function App() {
         <StoreSheet
           catalog={catalog}
           entitlements={ent}
+          account={account}
           onBuy={buy}
           onRestore={restore}
           onStubRef={completeStub}
