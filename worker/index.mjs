@@ -230,7 +230,7 @@ async function issueRestoreCode(reader, env) {
       ORDER BY pe.occurred_at DESC LIMIT 1`
   ).bind(reader.readerId, reader.readerId).first();
   if (!purchase) return json({ error: "No confirmed Full Privileges purchase was found." }, 404);
-  const code = randomToken(12).replace(/-/g, "").slice(0, 16).toUpperCase();
+  const code = [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
   const codeHash = await sha256(code);
   const existing = await env.DB.prepare("SELECT id FROM restore_codes WHERE checkout_id=?").bind(purchase.id).first();
   if (existing) {
@@ -409,8 +409,8 @@ async function handleApi(request, env, url) {
     ).bind(crypto.randomUUID(), reader.readerId, body.storyVersion.slice(0, 80), JSON.stringify(body.state)).run();
     return json({ ok: true });
   }
-  if (url.pathname === "/api/restore" && request.method === "POST") return restorePurchase(request, env, reader);
-  if (url.pathname === "/api/restore-code" && request.method === "POST") return issueRestoreCode(reader, env);
+  if (url.pathname === "/api/restore" && request.method === "POST") return reader ? restorePurchase(request, env, reader) : json({ error: "A valid reader session is required." }, 401);
+  if (url.pathname === "/api/restore-code" && request.method === "POST") return reader ? issueRestoreCode(reader, env) : json({ error: "A valid reader session is required." }, 401);
   if (url.pathname === "/api/entitlements" && request.method === "GET") return json(await entitlements(reader.readerId, env));
   if (url.pathname === "/api/hint" && request.method === "GET") {
     const access = await entitlements(reader.readerId, env);
