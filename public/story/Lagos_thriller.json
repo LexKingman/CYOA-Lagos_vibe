@@ -712,7 +712,17 @@
           "label": "The Ghost Walk: Don't call anyone. The mission is compromised. Navigate the Isolo backstreets on foot toward Surulere. You’ll have to scavenge what you need",
           "target": "page-54"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Car crash.mp3",
+            "paragraph": 4,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-47",
