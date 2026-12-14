@@ -109,7 +109,17 @@
           "label": "Stand your ground: Your American pride flares up. You have given enough and do not really have anything to hide. Tell him you are on official business and to take it or let you pass.",
           "target": "page-7"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Airport walking.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-5",
