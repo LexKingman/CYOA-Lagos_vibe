@@ -1231,57 +1231,80 @@
 /* ---------- Fourth-wall interlude ---------- */
 
 .scene--fourth-wall {
+  --fourth-wall-paper: color-mix(in srgb, var(--paper-raised) 92%, var(--accent) 8%);
   margin: 0 calc(-1 * var(--space-4));
   padding: clamp(24px, 5vw, 48px);
-  border: 1px solid #414b62;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--rule-strong));
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(90% 60% at 50% 0%, rgba(180, 151, 94, 0.17), transparent 72%),
-    #191f2d;
-  color: #f3eddf;
+    radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
+    var(--paper);
+  color: var(--ink);
 }
 
 .scene--fourth-wall .scene-head {
-  border-color: rgba(225, 214, 188, 0.24);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--rule));
 }
 
 .scene--fourth-wall .kicker {
-  color: #d9bd7c;
+  color: var(--accent);
 }
 
 .scene--fourth-wall .scene-title,
 .scene--fourth-wall .para,
 .scene--fourth-wall .choice-label {
-  color: #f3eddf;
+  color: var(--ink);
+}
+
+.scene--fourth-wall .fourth-wall-note {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed color-mix(in srgb, var(--accent) 58%, var(--rule-strong));
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--fourth-wall-paper);
+  box-shadow: var(--shadow-page);
+}
+
+.scene--fourth-wall .fourth-wall-note .para {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.7;
+  text-indent: 0;
+}
+
+.scene--fourth-wall .fourth-wall-note em {
+  font-style: italic;
 }
 
 .scene--fourth-wall .choice-block,
 .scene--fourth-wall .continue-block {
-  border-color: rgba(225, 214, 188, 0.24);
+  border-color: var(--rule-strong);
 }
 
 .scene--fourth-wall .choice-prompt {
-  color: #c8bd9f;
+  color: var(--ink-faint);
 }
 
 .scene--fourth-wall .choice-card,
 .scene--fourth-wall .continue-button {
-  background: #252d3e;
-  border-color: #4b566f;
-  border-left-color: #d9bd7c;
-  color: #f3eddf;
+  background: var(--paper-raised);
+  border-color: var(--rule-strong);
+  border-left-color: var(--accent);
+  color: var(--ink);
 }
 
 .scene--fourth-wall .choice-key {
-  background: #191f2d;
-  border-color: #68738b;
-  color: #d9bd7c;
+  background: var(--paper);
+  border-color: var(--rule-strong);
+  color: var(--accent);
 }
 
 .scene--fourth-wall .continue-button:hover,
 .scene--fourth-wall .choice-card:hover {
-  background: #303a4e;
-  border-color: #d9bd7c;
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper-raised));
+  border-color: var(--accent);
 }
 
 /* ---------- Epilogue presentation ---------- */
