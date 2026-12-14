@@ -291,6 +291,20 @@ export default function App() {
     }
   };
 
+  const issueRestoreCode = async () => {
+    setBusySku("restore-code");
+    setStoreError(null);
+    try {
+      const result = await api.issueRestoreCode();
+      return result.code;
+    } catch (err) {
+      setStoreError(err instanceof Error ? err.message : "A recovery code could not be created.");
+      throw err;
+    } finally {
+      setBusySku(null);
+    }
+  };
+
   const restore = async (code: string) => {
     setBusySku("restore");
     setStoreError(null);
@@ -553,6 +567,7 @@ export default function App() {
           account={account}
           onBuy={buy}
           onRestore={restore}
+          onIssueRestoreCode={issueRestoreCode}
           onStubRef={completeStub}
           onClose={() => {
             setSheet(null);
