@@ -68,6 +68,7 @@ export function StoreSheet({
   account,
   onBuy,
   onRestore,
+  onIssueRestoreCode,
   onStubRef,
   onClose,
   busy,
@@ -78,6 +79,7 @@ export function StoreSheet({
   account: ReaderAccount | null;
   onBuy: (skuId: string, email: string, consent: boolean, amount?: string) => void;
   onRestore: (code: string) => void;
+  onIssueRestoreCode: () => Promise<string>;
   onStubRef: (ref: string) => void;
   onClose: () => void;
   busy: string | null;
@@ -86,6 +88,8 @@ export function StoreSheet({
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [code, setCode] = useState("");
+  const [issuedCode, setIssuedCode] = useState<string | null>(null);
+  const [codeBusy, setCodeBusy] = useState(false);
   const [tipAmount, setTipAmount] = useState("");
   const params = new URLSearchParams(window.location.search);
   const stubRef = params.get("checkout") === "stub" ? params.get("ref") : null;
@@ -115,12 +119,24 @@ export function StoreSheet({
       {owns ? (
         <div className="owned-note">
           <p>
-            <strong>You have full privileges.</strong> Thank you. Keep the code below to restore this
-            on another device.
+            <strong>You have full privileges.</strong> Thank you. If you do not use an account, create a
+            recovery code to move this purchase to another device. Using it elsewhere moves access off this device.
           </p>
-          {entitlements?.restoreCodes.map((c) => (
-            <code key={c} className="restore-code">{c}</code>
+          {!account && (issuedCode ? (
+            <div className="restore-code-panel">
+              <span className="restore-code-label">YOUR RECOVERY CODE</span>
+              <code className="restore-code">{issuedCode}</code>
+              <p className="form-hint">Save this somewhere safe. Anyone with this code can move your purchase to their device.</p>
+              <button type="button" className="btn btn--quiet btn--small" onClick={() => void navigator.clipboard?.writeText(issuedCode)}>Copy code</button>
+            </div>
+          ) : (
+            !account && <button type="button" className="btn btn--primary" disabled={codeBusy || busy !== null} onClick={async () => {
+              setCodeBusy(true);
+              try { setIssuedCode((await onIssueRestoreCode()).toUpperCase()); }
+              finally { setCodeBusy(false); }
+            }}>{codeBusy ? "Creating code…" : "Create recovery code"}</button>
           ))}
+          {account && <p className="form-hint">Your account can use up to three devices. Sign in on another device to restore access; recovery codes are for accountless readers.</p>}
         </div>
       ) : account ? (
         <div className="checkout-fields">
@@ -199,11 +215,11 @@ export function StoreSheet({
             id="restore-code"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="ABCDE-23456"
-            maxLength={11}
+            placeholder="XXXXXXXX-XXXXXXXX"
+            maxLength={17}
             autoComplete="off"
           />
-          <button type="submit" className="btn" disabled={busy !== null || code.length < 11}>
+          <button type="submit" className="btn" disabled={busy !== null || code.replace(/[^a-z0-9]/gi, "").length !== 16}>
             Restore
           </button>
         </div>
