@@ -72,7 +72,7 @@ function minorToDecimal(value) {
 }
 function validTipAmount(value) {
   const minor = decimalToMinor(value);
-  return minor !== null && minor >= 100 && minor <= 100000000;
+  return minor !== null && minor >= 100;
 }
 function safeEqualHex(a, b) {
   if (!/^[a-f0-9]{64}$/i.test(a) || !/^[a-f0-9]{64}$/i.test(b)) return false;
@@ -117,7 +117,7 @@ async function bachsWebhook(request, env) {
     ).bind(data.checkout_id ?? "", data.reference ?? "").first();
     if (!checkout) {
       await env.DB.prepare("UPDATE webhook_events SET outcome='unmatched' WHERE provider='bachs' AND provider_event_id=?").bind(event.id).run();
-      return json({ received: true, matched: false });
+      return json({ error: "Checkout reference not found; retry delivery." }, 500);
     }
     const receivedMinor = decimalToMinor(data.amount);
     if (data.status !== "SUCCEEDED" || receivedMinor === null || receivedMinor !== Number(checkout.amount_minor) || data.currency !== checkout.currency) {
