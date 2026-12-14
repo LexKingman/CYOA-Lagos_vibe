@@ -1,4 +1,4 @@
-import { publicCatalog, CURRENCY, POLICY_VERSION } from "../server/lib/catalog.mjs";
+import { publicCatalog, CURRENCY, POLICY_VERSION, findSku } from "../server/lib/catalog.mjs";
 
 const SESSION_DAYS = 30;
 const PASSWORD_ITERATIONS = 310000;
@@ -61,7 +61,148 @@ async function currentReader(request, env) {
   ).bind(session.device_id).run();
   return { readerId: session.reader_id, deviceId: session.device_id, sessionId: session.session_id };
 }
-async function entitlements(readerId, env) {
+
+function decimalToMinor(value) {
+  if (typeof value !== "string" || !/^\\d{1,9}(?:\\.\\d{1,2})?$/.test(value)) return null;
+  const [whole, fraction = ""] = value.split(".");
+  return Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
+}
+function minorToDecimal(value) {
+  return (Number(value) / 100).toFixed(2);
+}
+function validTipAmount(value) {
+  const minor = decimalToMinor(value);
+  return minor !== null && minor >= 100 && minor <= 100000000;
+}
+function safeEqualHex(a, b) {
+  if (!/^[a-f0-9]{64}$/i.test(a) || !/^[a-f0-9]{64}$/i.test(b)) return false;
+  let diff = 0;
+  for (let i = 0; i < 64; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function verifyBachsWebhook(request, rawBody, secret) {
+  const header = request.headers.get("x-bachs-signature-v2") ?? "";
+  const parts = header.split(",");
+  const timestampPart = parts.find((part) => part.trim().startsWith("t="));
+  const timestamp = timestampPart?.trim().slice(2) ?? "";
+  if (!/^\\d{1,12}$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const signatures = parts.map((part) => part.trim()).filter((part) => part.startsWith("v1=")).map((part) => part.slice(3));
+  if (!signatures.length) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const message = new TextEncoder().encode(timestamp + "." + rawBody);
+  const digest = await crypto.subtle.sign("HMAC", key, message);
+  const expected = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return signatures.some((signature) => safeEqualHex(expected, signature));
+}
+async function bachsWebhook(request, env) {
+  if (!env.BACHS_WEBHOOK_SECRET) return json({ error: "Webhook signing secret is not configured." }, 503);
+  const rawBody = await request.text();
+  if (!(await verifyBachsWebhook(request, rawBody, env.BACHS_WEBHOOK_SECRET))) return json({ error: "Invalid webhook signature." }, 400);
+  let event;
+  try { event = JSON.parse(rawBody); } catch { return json({ error: "Invalid webhook payload." }, 400); }
+  if (!event || typeof event.id !== "string" || typeof event.type !== "string") return json({ error: "Invalid webhook event." }, 400);
+
+  const existing = await env.DB.prepare(
+    "SELECT processed_at FROM webhook_events WHERE provider='bachs' AND provider_event_id=?"
+  ).bind(event.id).first();
+  if (existing?.processed_at) return json({ received: true, duplicate: true });
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO webhook_events (provider, provider_event_id, event_type, outcome) VALUES ('bachs', ?, ?, 'received')"
+  ).bind(event.id, event.type).run();
+
+  if (event.type === "collection.succeeded") {
+    const data = event.data ?? {};
+    const checkout = await env.DB.prepare(
+      "SELECT * FROM checkouts WHERE provider='bachs' AND (provider_checkout_id=? OR provider_reference=?) LIMIT 1"
+    ).bind(data.checkout_id ?? "", data.reference ?? "").first();
+    if (!checkout) {
+      await env.DB.prepare("UPDATE webhook_events SET outcome='unmatched' WHERE provider='bachs' AND provider_event_id=?").bind(event.id).run();
+      return json({ received: true, matched: false });
+    }
+    const receivedMinor = decimalToMinor(data.amount);
+    if (data.status !== "SUCCEEDED" || receivedMinor === null || receivedMinor !== Number(checkout.amount_minor) || data.currency !== checkout.currency) {
+      await env.DB.prepare("UPDATE webhook_events SET outcome='amount_or_status_mismatch' WHERE provider='bachs' AND provider_event_id=?").bind(event.id).run();
+      return json({ received: true, matched: true, fulfilled: false });
+    }
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO purchase_events (id, checkout_id, reader_id, provider, provider_event_id, event_type, amount_minor, currency, occurred_at, raw_payload_json) VALUES (?, ?, ?, 'bachs', ?, 'payment_succeeded', ?, ?, ?, ?)"
+      ).bind(crypto.randomUUID(), checkout.id, checkout.reader_id, event.id, receivedMinor, data.currency, event.created_at ?? new Date().toISOString(), rawBody),
+      env.DB.prepare("UPDATE checkouts SET status='paid', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(checkout.id),
+      env.DB.prepare("UPDATE webhook_events SET processed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), outcome='fulfilled' WHERE provider='bachs' AND provider_event_id=?").bind(event.id)
+    ]);
+    return json({ received: true, fulfilled: true });
+  }
+
+  if (event.type === "collection.failed") {
+    const data = event.data ?? {};
+    await env.DB.prepare(
+      "UPDATE checkouts SET status='failed', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE provider='bachs' AND provider_checkout_id=? AND status='pending'"
+    ).bind(data.checkout_id ?? "").run();
+  }
+  await env.DB.prepare(
+    "UPDATE webhook_events SET processed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), outcome='ignored' WHERE provider='bachs' AND provider_event_id=?"
+  ).bind(event.id).run();
+  return json({ received: true });
+}
+async function createBachsCheckout(request, env, reader, url) {
+  if (!env.BACHS_API_KEY) return json({ error: "Bachs API key is not configured." }, 503);
+  const body = await request.json().catch(() => ({}));
+  const sku = findSku(body.skuId);
+  if (!sku) return json({ error: "Choose a valid item." }, 400);
+  let amount;
+  if (sku.id === "patron") amount = sku.amount;
+  else if (sku.id === "tip" && validTipAmount(body.amount)) amount = body.amount.includes(".") ? body.amount : body.amount + ".00";
+  else return json({ error: "Enter a tip amount of at least ₦1.00." }, 400);
+
+  const amountMinor = decimalToMinor(amount);
+  const reference = "okg_" + crypto.randomUUID().replace(/-/g, "");
+  const account = await env.DB.prepare("SELECT email FROM readers WHERE id=?").bind(reader.readerId).first();
+  const origin = url.origin;
+  const successUrl = new URL("/", origin); successUrl.searchParams.set("payment", "success");
+  const cancelUrl = new URL("/", origin); cancelUrl.searchParams.set("payment", "cancelled");
+  const checkoutRowId = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO checkouts (id, reader_id, provider, provider_reference, sku_id, amount_minor, currency, status, email_snapshot) VALUES (?, ?, 'bachs', ?, ?, ?, ?, 'pending', ?)"
+  ).bind(checkoutRowId, reader.readerId, reference, sku.id, amountMinor, CURRENCY, account?.email ?? null).run();
+
+  const baseUrl = env.BACHS_ENV === "production" ? "https://api.bachs.io" : "https://sandbox-api.bachs.io";
+  const payload = {
+    pricing: { currency: CURRENCY, amount },
+    reference,
+    metadata: { checkout_reference: reference, reader_checkout_id: checkoutRowId, sku_id: sku.id },
+    success_url: successUrl.toString(),
+    cancel_url: cancelUrl.toString()
+  };
+  if (account?.email) payload.customer = { email: account.email };
+  let response;
+  try {
+    response = await fetch(baseUrl + "/v1/checkout-sessions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.BACHS_API_KEY, "content-type": "application/json", accept: "application/json", "idempotency-key": reference },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    await env.DB.prepare("UPDATE checkouts SET status='failed' WHERE id=?").bind(checkoutRowId).run();
+    return json({ error: "Could not connect to Bachs. Please try again." }, 502);
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || typeof result.checkout_url !== "string" || typeof result.checkout_id !== "string") {
+    await env.DB.prepare("UPDATE checkouts SET status='failed' WHERE id=?").bind(checkoutRowId).run();
+    console.error("Bachs checkout creation failed", response.status, result.error_code ?? result.error ?? "unknown");
+    return json({ error: "Bachs could not create the checkout. Please try again." }, 502);
+  }
+  let checkoutHost;
+  try { checkoutHost = new URL(result.checkout_url); } catch { checkoutHost = null; }
+  if (!checkoutHost || checkoutHost.protocol !== "https:" || !["checkout.bachs.io", "sandbox-checkout.bachs.io"].includes(checkoutHost.hostname)) {
+    await env.DB.prepare("UPDATE checkouts SET status='failed' WHERE id=?").bind(checkoutRowId).run();
+    return json({ error: "Bachs returned an invalid checkout address." }, 502);
+  }
+  await env.DB.prepare("UPDATE checkouts SET provider_checkout_id=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?")
+    .bind(result.checkout_id, checkoutRowId).run();
+  return json({ url: result.checkout_url, reference, provider: "bachs" });
+}
+\nasync function entitlements(readerId, env) {
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN pe.event_type='payment_succeeded' THEN pe.amount_minor WHEN pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS lifetime_cents,
@@ -152,14 +293,14 @@ async function login(request, env, reader) {
   return json({ account: await accountInfo(target.id, env), ...(await entitlements(target.id, env)) });
 }
 async function handleApi(request, env, url) {
-  if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
+  if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });\n  if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
   if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
 
   if (!env.DB) return json({ error: "Database unavailable." }, 503);
   const reader = await currentReader(request, env);
   if (url.pathname.startsWith("/api/auth/") && !reader) return json({ error: "A valid reader session is required." }, 401);
 
-  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
+  if (url.pathname === "/api/checkout" && request.method === "POST") return createBachsCheckout(request, env, reader, url);\n  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
   if (url.pathname === "/api/auth/login" && request.method === "POST") return login(request, env, reader);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") {
     await env.DB.batch([
