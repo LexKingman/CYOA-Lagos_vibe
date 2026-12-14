@@ -377,6 +377,6 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try { return await handleApi(request, env, url); }
-    catch (error) { console.error("API request failed", error); return json({ error: "The service could not complete this request." }, 500); }
+    catch (error) { console.error("API request failed", { name: error instanceof Error ? error.name : typeof error, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined }); return json({ error: "The service could not complete this request." }, 500); }
   }
 };
