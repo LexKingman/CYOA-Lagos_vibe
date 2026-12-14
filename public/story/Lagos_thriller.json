@@ -1274,7 +1274,23 @@
           "label": "Abandon the Files: If Danfuga is burning the originals, he must be trying to stay at an advantage. Staying here is very dangerous. You may be able to get another dig at Danfuga",
           "target": "page-108"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Car crash.mp3",
+            "paragraph": 2,
+            "sentence": 2,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Gas leak.mp3",
+            "paragraph": 7,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-102",
