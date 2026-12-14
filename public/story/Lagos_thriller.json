@@ -2443,7 +2443,29 @@
           "label": "Continue to page 277",
           "target": "page-277"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Chainsaw sound.mp3",
+            "paragraph": 7,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Toby’s legs been sawed off.mp3",
+            "paragraph": 9,
+            "sentence": 1,
+            "volume": 0.7,
+            "then": [
+              {
+                "src": "/media/audio/Toby’s leg been sawed off second.mp3",
+                "volume": 0.7
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "page-248",
