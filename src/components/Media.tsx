@@ -112,9 +112,16 @@ function CueSentence({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting || fired.current) continue;
+          if (!entry.isIntersecting) {
+            fired.current = false;
+            continue;
+          }
+          if (fired.current) continue;
           fired.current = true;
-          void audio.play(cue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
+          // Re-entry after scrolling away should replay the cue by default.
+          // An explicit once: true still keeps it one-shot for this story visit.
+          const replayableCue = { ...cue, once: cue.once === true };
+          void audio.play(replayableCue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
         }
       },
       { threshold: 0.85, rootMargin: "0px 0px -10% 0px" }
