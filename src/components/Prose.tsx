@@ -28,9 +28,15 @@ export function Paragraphs({
             nodeId={nodeId}
           />
         ) : (
-          <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
-            {renderInlineText(p)}
-          </p>
+          i === 0 && nodeId === "page-10" ? (
+            <aside key={i} className="fourth-wall-note" aria-label="A note from the editor">
+              <p className="para"><em>{renderInlineText(p.replace(/^<em>|<\/em>$/g, ""))}</em></p>
+            </aside>
+          ) : (
+            <p key={i} className={dropCap && i === 0 ? "para drop-cap" : "para"}>
+              {renderInlineText(p)}
+            </p>
+          )
         )
       )}
     </>
