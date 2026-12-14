@@ -1113,7 +1113,17 @@
           "label": "Continue to page 24",
           "target": "page-24"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Toby fall in dumpster.mp3",
+            "paragraph": 2,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-82",
