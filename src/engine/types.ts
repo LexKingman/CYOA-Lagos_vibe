@@ -70,6 +70,11 @@ export interface MediaVideo {
  * starts, so cues survive reflow and different screen sizes. Falls back to the
  * whole paragraph entering view when `sentence` is absent.
  */
+export interface AudioCueClip {
+  src: string;
+  volume?: number;
+}
+
 export interface AudioCue {
   src: string;
   paragraph: number;
@@ -77,6 +82,8 @@ export interface AudioCue {
   /** Seconds to wait after the sentence is reached. */
   delay?: number;
   volume?: number;
+  /** Additional clips played sequentially, immediately after the preceding clip ends. */
+  then?: AudioCueClip[];
   /** Play once per visit rather than every time the line scrolls back. Default true. */
   once?: boolean;
 }
