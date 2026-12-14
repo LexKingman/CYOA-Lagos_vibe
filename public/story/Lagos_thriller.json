@@ -275,7 +275,34 @@
           "label": "The \"Silent\" Treatment",
           "target": "page-31"
         }
-      ]
+      ],
+      "media": {
+        "image": {
+          "src": "/media/images/Night bus image.jpeg",
+          "alt": "Inside a crowded Lagos yellow Danfo bus at night.",
+          "caption": "The night bus to Oshodi."
+        },
+        "audio": [
+          {
+            "src": "/media/audio/Traffic in city sound.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Lagos Traffic sound.m4a",
+            "paragraph": 0,
+            "sentence": 4,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Lagos hawker sound.m4a",
+            "paragraph": 1,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-15",
