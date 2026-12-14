@@ -2402,7 +2402,17 @@
       "title": "ON YOUR OWN TERMS",
       "text": "You sit back against the damp concrete behind the abandoned warehouse, staring at the blood trickling down your forearm and soaking into the dirt.\n\nDown the street, voices shout again, closer this time. A whistle blows. Footsteps jog near the corner of the compound. They aren't leaving. They're fanning out, checking the alleys, hungry to drag you back to Popsy so they can break every bone in your body and make a show out of you before the Agency gets their turn.\n\nYour chest feels heavy, hollow, and cold all at once.\n\nLook at what's left of you. Weeks of running like a stray dog. Empty pockets. A stomach that aches so badly it makes you dizzy. People cheating you out of your last naira because of how you talk, staring at you like a freak or a mark in every street you try to sleep through. No backup. No safe house. Igboho dead. Danfuga's empire burned to ash. Everyone you thought you could play or trust either used you, sold you out, or died leaving you holding nothing.\n\nFor the first time in a long time, the fear stops screaming and turns into a quiet, heavy ache. You don't even feel angry anymore: just worn down to nothing. A ghost with no home, no name that matters here, and nothing left ahead except another beating, another dark room, or a bullet in the back of the head from someone else's hand. You lift the worn pistol with a shaky hand, your thumb brushing the slide. Two bullets left. One is plenty.\n\nYou press the cold steel against your temple, closing your eyes against the damp shadows and the distant shouting on the street. For once, nobody else is giving the order. Nobody else is setting the trap or deciding how you break.\n\n\"My terms,\" you whisper to the empty yard, your voice barely loud enough to hear over your own ragged breathing.\n\nYou pull the trigger.\n\nThe crack of the shot echoes sharply off the concrete walls, scattering birds from the rusted roof above. Your body slumps sideways into the mud, the pistol slipping from limp fingers—still, quiet, and finally out of reach of every trap in the city.\n\n<em>Omooo… sad way to go. Suicide is really bad guys, don’t do it. If you’re ever feeling sad or depressed, come to my house. I’ll cook spag for you</em> 🤭",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 8,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-244",
