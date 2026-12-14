@@ -2420,7 +2420,17 @@
       "title": "THE COLLISION",
       "text": "You don’t wait for the traffic to lock completely. The second Igboho’s eyes flick toward the side mirror, you lunge across the console, grab the steering wheel, and yank it hard to the left.\n\nMetal screams against metal.\n\nThe Lexus’s front-left fender clips the rear corner of a yellow danfo bus before swinging violently into the side of a heavy commercial SUV. Glass shatters inward; the passenger-side airbag explodes into your face with a blunt, suffocating thud that smells of scorched propellant and talcum. Your seatbelt locks hard across your chest, snapping your torso back before the car lurches to a dead halt wedged between twisted steel and blaring horns.\n\nFor a breathless second, everything is ringing and smoke.\n\nYour head clears first. Blinking away the white dust and ringing in your ears, you unbuckle with trembling fingers, fighting a passenger door that has buckled inward against the frame of the SUV. You don't want a fight.. you just want out, into the chaos of the roundabout, before sirens converge. You shoulder hard against the jammed door, forcing a narrow gap just wide enough to squeeze through.\n\nThree seconds. That’s all the head start you get.\n\nBehind the wheel, Igboho groans, shakes off the daze, and pushes back from his own airbag—his eyes locking straight onto you as your boot touches the asphalt. Your hand is still reaching across toward the console where his piece sat moments ago when the sharp crack of a gunshot cuts through the noise of the traffic.\n\nA hot shock slams into your ribs, spinning you sideways against the crumpled door. Before you can pull your legs clear or draw a breath to shout, Igboho leans across the shattered console and fires a second, clean shot.\n\nThe roar of Lagos traffic fades into a dull, distant rush as the pavement tilts up to meet you. You never even made it to Victoria Island.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Car crash.mp3",
+            "paragraph": 1,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-246",
