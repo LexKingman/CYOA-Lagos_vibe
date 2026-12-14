@@ -224,10 +224,11 @@ async function entitlements(readerId, env) {
 async function issueRestoreCode(reader, env) {
   const purchase = await env.DB.prepare(
     `SELECT c.id FROM checkouts c JOIN purchase_events pe ON pe.checkout_id=c.id
-      WHERE c.reader_id=? AND c.sku_id='patron' AND c.status='paid' AND pe.event_type='payment_succeeded'
+      WHERE (c.reader_id=? OR EXISTS (SELECT 1 FROM restore_codes owned WHERE owned.checkout_id=c.id AND owned.reader_id=? AND owned.revoked_at IS NULL))
+        AND c.sku_id='patron' AND c.status='paid' AND pe.event_type='payment_succeeded'
         AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
       ORDER BY pe.occurred_at DESC LIMIT 1`
-  ).bind(reader.readerId).first();
+  ).bind(reader.readerId, reader.readerId).first();
   if (!purchase) return json({ error: "No confirmed Full Privileges purchase was found." }, 404);
   const code = randomToken(12).replace(/-/g, "").slice(0, 16).toUpperCase();
   const codeHash = await sha256(code);
