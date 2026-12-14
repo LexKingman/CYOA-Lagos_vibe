@@ -50,10 +50,14 @@ export const api = {
   catalog: () => call<Catalog>("/api/catalog"),
   entitlements: () => call<Entitlements>("/api/entitlements"),
   account: () => call<AccountResult>("/api/account"),
-  register: (email: string, password: string) =>
-    call<AccountResult>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
-  login: (email: string, password: string) =>
-    call<AccountResult>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  register: async (email: string, password: string) => {
+    await ensureSession();
+    return call<AccountResult>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) });
+  },
+  login: async (email: string, password: string) => {
+    await ensureSession();
+    return call<AccountResult>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+  },
   logout: async () => {
     await call<{ok:boolean}>("/api/auth/logout", { method: "POST" });
     clearSessionToken();
@@ -63,8 +67,10 @@ export const api = {
   progress: () => call<{progress: {storyVersion:string; state: import("../engine/types").GameState; updatedAt:string} | null}>("/api/progress"),
   saveProgress: (storyVersion: string, state: import("../engine/types").GameState) =>
     call<{ok:boolean}>("/api/progress", { method: "PUT", body: JSON.stringify({ storyVersion, state }) }),
-  checkout: (input: CheckoutInput) =>
-    call<{ url: string; reference: string; provider: string }>("/api/checkout", { method: "POST", body: JSON.stringify(input) }),
+  checkout: async (input: CheckoutInput) => {
+    await ensureSession();
+    return call<{ url: string; reference: string; provider: string }>("/api/checkout", { method: "POST", body: JSON.stringify(input) });
+  },
   stubComplete: (reference: string) =>
     call<Entitlements>("/api/checkout/stub-complete", { method: "POST", body: JSON.stringify({ reference }) }),
   restore: (code: string) => call<Entitlements>("/api/restore", { method: "POST", body: JSON.stringify({ code }) }),
