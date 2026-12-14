@@ -300,7 +300,7 @@ async function handleApi(request, env, url) {
   const reader = await currentReader(request, env);
   if (url.pathname.startsWith("/api/auth/") && !reader) return json({ error: "A valid reader session is required." }, 401);
 
-  if (url.pathname === "/api/checkout" && request.method === "POST") return createBachsCheckout(request, env, reader, url);\n  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
+  if (url.pathname === "/api/checkout" && request.method === "POST") {\n    if (!reader) return json({ error: "A valid reader session is required." }, 401);\n    return createBachsCheckout(request, env, reader, url);\n  }\n  if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
   if (url.pathname === "/api/auth/login" && request.method === "POST") return login(request, env, reader);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") {
     await env.DB.batch([
