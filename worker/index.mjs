@@ -332,6 +332,8 @@ async function register(request, env, reader) {
   await env.DB.prepare(
     "UPDATE readers SET email = ?, email_normalized = ?, password_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized IS NULL"
   ).bind(email, email, hash, reader.readerId).run();
+  // The account now replaces this browser's anonymous recovery code and supports up to three devices.
+  await env.DB.prepare("UPDATE restore_codes SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reader_id = ? AND revoked_at IS NULL").bind(reader.readerId).run();
   const account = await accountInfo(reader.readerId, env);
   return json({ account, ...(await entitlements(reader, env)) }, 201);
 }
@@ -355,7 +357,8 @@ async function login(request, env, reader) {
     // Attach purchases made in this anonymous browser session to the account being signed into.
     env.DB.prepare("UPDATE checkouts SET reader_id = ? WHERE reader_id = ? AND email_snapshot IS NULL").bind(target.id, reader.readerId),
     env.DB.prepare("UPDATE purchase_events SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
-    env.DB.prepare("UPDATE restore_codes SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
+    // An account supersedes recovery codes owned by the anonymous reader being linked.
+    env.DB.prepare("UPDATE restore_codes SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reader_id = ? AND revoked_at IS NULL").bind(reader.readerId),
     env.DB.prepare("UPDATE devices SET reader_id = ?, label = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, deviceLabel(request.headers.get("user-agent") ?? ""), reader.deviceId),
     env.DB.prepare("UPDATE sessions SET reader_id = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, reader.sessionId)
   ]);
