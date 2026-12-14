@@ -94,23 +94,44 @@ export const audio = {
     if (key && cue.once === true && played.has(key)) return false;
     if (key) active.add(key);
 
-    const buffer = await this.preload(cue.src);
-    if (!buffer) {
+    const clips = [
+      { src: cue.src, volume: cue.volume },
+      ...(cue.then ?? [])
+    ];
+    try {
+      const decoded = await Promise.all(clips.map(async (clip) => ({
+        clip,
+        buffer: await this.preload(clip.src)
+      })));
+      if (decoded.some((item) => !item.buffer)) {
+        if (key) active.delete(key);
+        return false;
+      }
+
+      for (let i = 0; i < decoded.length; i++) {
+        const { clip, buffer } = decoded[i];
+        if (!buffer) continue;
+        const source = c.createBufferSource();
+        source.buffer = buffer;
+        const gain = c.createGain();
+        gain.gain.value = Math.max(0, Math.min(1, clip.volume ?? 1));
+        source.connect(gain).connect(master);
+        const ended = new Promise<void>((resolve) => {
+          source.onended = () => resolve();
+        });
+        source.start(c.currentTime + (i === 0 ? (cue.delay ?? 0) : 0));
+        await ended;
+      }
+
+      if (key) {
+        active.delete(key);
+        if (cue.once === true) played.add(key);
+      }
+      return true;
+    } catch {
       if (key) active.delete(key);
       return false;
     }
-    const source = c.createBufferSource();
-    source.buffer = buffer;
-    const gain = c.createGain();
-    gain.gain.value = Math.max(0, Math.min(1, cue.volume ?? 1));
-    source.connect(gain).connect(master);
-    source.onended = () => {
-      if (!key) return;
-      active.delete(key);
-      if (cue.once === true) played.add(key);
-    };
-    source.start(c.currentTime + (cue.delay ?? 0));
-    return true;
   },
 
   /** Forget completed one-shot cues, so a rewind or restart can replay them. */
