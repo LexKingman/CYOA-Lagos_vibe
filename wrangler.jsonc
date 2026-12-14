@@ -34,5 +34,8 @@
     "issue_detection": {
       "enabled": false
     }
+  },
+  "vars": {
+    "BACHS_ENV": "production"
   }
 }
