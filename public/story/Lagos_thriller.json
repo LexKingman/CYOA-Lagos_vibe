@@ -593,7 +593,17 @@
       "title": "THE PRICE OF EGO",
       "text": "You step back, dropping the Beretta.\n\n\"It was a test,\" you say, your voice cracking. \"I wanted to see if your men were loyal.\"\n\nDanfuga straightens his agbada and looks at you with pity, not anger. \"A warrior who hesitates is just a corpse in waiting, you shouldn’t have hesitated\" he says. He turns his back to you. \"Waste him.\"\n\nThe room disappears in a flash of muzzle flares. You don't even feel the last eighteen bullets.\n\n<em>Mumu</em>",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/And more gunshots.mp3",
+            "paragraph": 2,
+            "sentence": 3,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-40",
