@@ -384,7 +384,7 @@ async function handleApi(request, env, url) {
     return json({ ok: true });
   }
   if (url.pathname === "/api/account" && request.method === "GET") {
-    return json({ account: await accountInfo(reader.readerId, env), ...(await entitlements(reader.readerId, env)) });
+    return json({ account: await accountInfo(reader.readerId, env), ...(await entitlements(reader, env)) });
   }
   if (url.pathname === "/api/devices" && request.method === "GET") return json(await accountInfo(reader.readerId, env));
   const revokeMatch = url.pathname.match(/^\/api\/devices\/([0-9a-f-]{36})\/revoke$/i);
@@ -442,7 +442,7 @@ async function handleApi(request, env, url) {
     return json({ hint: node.hint });
   }
   if (url.pathname === "/api/rewinds/spend" && request.method === "POST") {
-    const access = await entitlements(reader.readerId, env);
+    const access = await entitlements(reader, env);
     if (!access.privileges) return json({ error: "Full privileges are required for rewinds." }, 402);
     return json(access);
   }
