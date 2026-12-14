@@ -48,7 +48,6 @@ export function AccountSheet({
         <>
           <div className="owned-note">
             <p><strong>{account.email}</strong></p>
-            <p>{account.emailVerified ? "Email verified" : "Email not verified yet. Email verification will be enabled when the sending domain is ready."}</p>
             <p>{account.devices.filter((d) => d.active).length} of {account.maxDevices} active devices</p>
           </div>
           <h3>Devices</h3>
@@ -68,7 +67,7 @@ export function AccountSheet({
         </>
       ) : (
         <>
-          <p className="store-intro">Create an account to keep your purchase and reading progress connected across devices. Email verification is not active yet.</p>
+          <p className="store-intro">Create an account to keep your purchase and reading progress connected across devices.</p>
           <div className="seg" role="group" aria-label="Account action">
             <button type="button" className="seg-btn" aria-pressed={mode === "register"} onClick={() => { setMode("register"); setError(""); }}>Create account</button>
             <button type="button" className="seg-btn" aria-pressed={mode === "login"} onClick={() => { setMode("login"); setError(""); }}>Sign in</button>
