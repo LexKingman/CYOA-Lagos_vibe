@@ -69,6 +69,7 @@ export function StoreSheet({
   onBuy,
   onRestore,
   onIssueRestoreCode,
+  initialRestoreCode,
   onStubRef,
   onClose,
   busy,
@@ -80,6 +81,7 @@ export function StoreSheet({
   onBuy: (skuId: string, email: string, consent: boolean, amount?: string) => void;
   onRestore: (code: string) => void;
   onIssueRestoreCode: () => Promise<string>;
+  initialRestoreCode?: string | null;
   onStubRef: (ref: string) => void;
   onClose: () => void;
   busy: string | null;
@@ -88,7 +90,7 @@ export function StoreSheet({
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [code, setCode] = useState("");
-  const [issuedCode, setIssuedCode] = useState<string | null>(null);
+  const [issuedCode, setIssuedCode] = useState<string | null>(initialRestoreCode ?? null);
   const [codeBusy, setCodeBusy] = useState(false);
   const [tipAmount, setTipAmount] = useState("");
   const params = new URLSearchParams(window.location.search);
