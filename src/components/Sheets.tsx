@@ -127,22 +127,23 @@ export function StoreSheet({
             <strong>You have full privileges.</strong> Thank you. If you do not use an account, create a
             recovery code to move this purchase to another device. Using it elsewhere moves access off this device.
           </p>
-          {!account && (issuedCode ? (
+          {issuedCode ? (
             <div className="restore-code-panel">
               <span className="restore-code-label">YOUR RECOVERY CODE</span>
               <code className="restore-code">{issuedCode}</code>
               <p className="form-hint">Save this somewhere safe. Anyone with this code can move your purchase to their device.</p>
               <button type="button" className="btn btn--quiet btn--small" onClick={() => void navigator.clipboard?.writeText(issuedCode)}>Copy code</button>
             </div>
-          ) : (
-            !account && <button type="button" className="btn btn--primary" disabled={codeBusy || busy !== null} onClick={async () => {
+          ) : !account ? (
+            <button type="button" className="btn btn--primary" disabled={codeBusy || busy !== null} onClick={async () => {
               setCodeBusy(true);
               try { setIssuedCode((await onIssueRestoreCode()).toUpperCase()); }
               catch { /* the parent displays the service error */ }
               finally { setCodeBusy(false); }
             }}>{codeBusy ? "Creating code…" : "Create recovery code"}</button>
-          ))}
-          {account && <p className="form-hint">Your account can use up to three devices. Sign in on another device to restore access; recovery codes are for accountless readers.</p>}
+          ) : (
+            <p className="form-hint">Your account can use up to three devices. Sign in on another device to restore access.</p>
+          )}
         </div>
       ) : account ? (
         <div className="checkout-fields">
