@@ -1658,6 +1658,12 @@
             "paragraph": 2,
             "sentence": 1,
             "volume": 0.7
+          },
+          {
+            "src": "/media/audio/More gunshots.mp3",
+            "paragraph": 7,
+            "sentence": 0,
+            "volume": 0.7
           }
         ]
       }
