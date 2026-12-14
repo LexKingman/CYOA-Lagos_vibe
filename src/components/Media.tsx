@@ -118,10 +118,9 @@ function CueSentence({
           }
           if (fired.current) continue;
           fired.current = true;
-          // Re-entry after scrolling away should replay the cue by default.
-          // An explicit once: true still keeps it one-shot for this story visit.
-          const replayableCue = { ...cue, once: cue.once === true };
-          void audio.play(replayableCue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
+          // Re-entry asks audio to play; the audio layer ignores it if the
+          // previous playback is still running, and replays after it has ended.
+          void audio.play(cue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
         }
       },
       { threshold: 0.85, rootMargin: "0px 0px -10% 0px" }
