@@ -134,7 +134,25 @@ export default function App() {
       setEnt(e);
       const accountResult = await api.account().catch(() => null);
       if (!live) return;
-      if (accountResult) setAccount(accountResult.account);
+      if (accountResult?.account.email) {
+        const remote = await api.progress().catch(() => ({ progress: null }));
+        if (!live) return;
+        const local = saved.current;
+        if (remote.progress && (!local || Date.parse(remote.progress.updatedAt) > local.updatedAt)) {
+          dispatch({ type: "HYDRATE", state: remote.progress.state });
+          const record = recordFor(remote.progress.state);
+          saveGame(record);
+          saved.current = record;
+          setStarted(true);
+          setNotice("Your reading progress was restored from your account.");
+        } else if (local) {
+          await api.saveProgress(storyMeta.id, local.state).catch(() => undefined);
+        }
+        if (!live) return;
+        setAccount(accountResult.account);
+      } else if (accountResult) {
+        setAccount(accountResult.account);
+      }
       if (!paymentReturned) return;
 
       // The browser may return before Bachs has delivered its signed webhook.
@@ -294,17 +312,21 @@ export default function App() {
   };
 
   const finishAccountAuth = async (result: Awaited<ReturnType<typeof api.login>>) => {
-    setAccount(result.account);
-    setEnt({ privileges: result.privileges, lifetimeCents: result.lifetimeCents, restoreCodes: result.restoreCodes });
+    // Reconcile local and cloud saves before enabling autosync.
     const remote = await api.progress().catch(() => ({ progress: null }));
-    if (remote.progress && (!saved.current || Date.parse(remote.progress.updatedAt) > saved.current.updatedAt)) {
+    const local = saved.current;
+    if (remote.progress && (!local || Date.parse(remote.progress.updatedAt) > local.updatedAt)) {
       dispatch({ type: "HYDRATE", state: remote.progress.state });
       const rec = recordFor(remote.progress.state);
-      saveGame(rec); saved.current = rec; setStarted(true);
+      saveGame(rec);
+      saved.current = rec;
+      setStarted(true);
       setNotice("Your reading progress was restored from your account.");
-    } else if (saved.current) {
-      await api.saveProgress(storyMeta.id, saved.current.state).catch(() => undefined);
+    } else if (local) {
+      await api.saveProgress(storyMeta.id, local.state).catch(() => undefined);
     }
+    setAccount(result.account);
+    setEnt({ privileges: result.privileges, lifetimeCents: result.lifetimeCents, restoreCodes: result.restoreCodes });
   };
 
   const registerAccount = async (email: string, password: string) => {
