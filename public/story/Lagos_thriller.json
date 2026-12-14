@@ -666,7 +666,24 @@
       "title": "AND WAY DOWN WE GO",
       "text": "The Beretta kicks in your hand. The sound is deafening.\n\nDanfuga’s body slumps, but before he even hits the polished marble floor, the guards don’t waste a single second in opening fire. A hail of lead tears through the air, turning the terrace into a slaughterhouse.\n\nYou die in a spray of glass and blood, a nameless agent who tried to checkmate a system and failed. Oh well, at least you took out the rook.\n\n<em>Ode</em>",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7,
+            "then": [
+              {
+                "src": "/media/audio/And more gunshots.mp3",
+                "volume": 0.7,
+                "delay": 2
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "page-44",
