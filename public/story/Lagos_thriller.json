@@ -1012,7 +1012,17 @@
           "label": "Continue to page 9",
           "target": "page-9"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 24,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-75",
