@@ -382,7 +382,14 @@ async function handleApi(request, env, url) {
     const result = await env.DB.prepare(
       "UPDATE devices SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND reader_id = ? AND revoked_at IS NULL"
     ).bind(revokeMatch[1], reader.readerId).run();
-    if (!result.meta.changes) return json({ error: "Device not found." }, 404);
+    if (!result.meta.changes) {
+      const existing = await env.DB.prepare(
+        "SELECT id FROM devices WHERE id = ? AND reader_id = ?"
+      ).bind(revokeMatch[1], reader.readerId).first();
+      if (!existing) return json({ error: "Device not found." }, 404);
+      // Revocation is idempotent: a device that already signed out is already revoked.
+      return json(await accountInfo(reader.readerId, env));
+    }
     await env.DB.prepare("UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE device_id = ?").bind(revokeMatch[1]).run();
     return json(await accountInfo(reader.readerId, env));
   }
