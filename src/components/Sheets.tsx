@@ -98,7 +98,7 @@ export function StoreSheet({
   const [tipAmount, setTipAmount] = useState("");
   const params = new URLSearchParams(window.location.search);
   const stubRef = params.get("checkout") === "stub" ? params.get("ref") : null;
-  const owns = entitlements?.privileges ?? Boolean(issuedCode || initialRestoreCode);
+  const owns = Boolean(entitlements?.privileges || issuedCode || initialRestoreCode);
 
   return (
     <Sheet title="Support the writer" onClose={onClose}>
