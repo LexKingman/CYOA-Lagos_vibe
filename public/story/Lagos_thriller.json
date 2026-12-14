@@ -892,7 +892,17 @@
           "label": "Digital Ransom",
           "target": "page-196"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Tense tone.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-62",
