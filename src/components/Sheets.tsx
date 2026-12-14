@@ -92,10 +92,13 @@ export function StoreSheet({
   const [code, setCode] = useState("");
   const [issuedCode, setIssuedCode] = useState<string | null>(initialRestoreCode ?? null);
   const [codeBusy, setCodeBusy] = useState(false);
+  useEffect(() => {
+    if (initialRestoreCode) setIssuedCode(initialRestoreCode);
+  }, [initialRestoreCode]);
   const [tipAmount, setTipAmount] = useState("");
   const params = new URLSearchParams(window.location.search);
   const stubRef = params.get("checkout") === "stub" ? params.get("ref") : null;
-  const owns = entitlements?.privileges ?? false;
+  const owns = entitlements?.privileges ?? Boolean(issuedCode || initialRestoreCode);
 
   return (
     <Sheet title="Support the writer" onClose={onClose}>
