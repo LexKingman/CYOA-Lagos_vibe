@@ -1,7 +1,7 @@
 import { publicCatalog, CURRENCY, POLICY_VERSION, findSku } from "../server/lib/catalog.mjs";
 
 const SESSION_DAYS = 30;
-const PASSWORD_ITERATIONS = 310000;
+const PASSWORD_ITERATIONS = 100000;
 const MAX_DEVICES = 3;
 const MAX_PROGRESS_BYTES = 250_000;
 
