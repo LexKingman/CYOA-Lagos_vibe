@@ -171,7 +171,23 @@
           "label": "Walk to the Highway: Get away from the terminal crowd. You’ll find a lone cab on the road where you can negotiate in private",
           "target": "page-20"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Airport walking.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Traffic in city sound.mp3",
+            "paragraph": 5,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-9",
