@@ -369,7 +369,17 @@
           "label": "Refuse and Keep Waiting: \"Fifty thousand? You dey mad?\" You decide to keep waiting for a real taxi. Who knows, he might even be a kidnapper🤷",
           "target": "page-42"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Car driving by.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-21",
