@@ -272,11 +272,11 @@ export default function App() {
     setEnt(next);
   };
 
-  const buy = async (skuId: string, email: string, consent: boolean) => {
+  const buy = async (skuId: string, email: string, consent: boolean, amount?: string) => {
     setBusySku(skuId);
     setStoreError(null);
     try {
-      const checkout = await api.checkout({ skuId, email: email || undefined, consent });
+      const checkout = await api.checkout({ skuId, amount, email: email || undefined, consent });
       if (checkout.provider === "stub") {
         setEnt(await api.stubComplete(checkout.reference));
         setNotice("Test payment complete.");
