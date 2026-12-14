@@ -174,7 +174,7 @@ export function StoreSheet({
                   <button
                     type="button"
                     className={sku.kind === "tip" ? "btn btn--quiet" : "btn btn--primary"}
-                    onClick={() => onBuy(sku.id, email.trim(), consent, sku.kind === "tip" ? (Number(tipAmount) > 0 ? Number(tipAmount).toFixed(2) : undefined) : undefined)}
+                    onClick={() => onBuy(sku.id, account?.email ?? email.trim(), account ? false : consent, sku.kind === "tip" ? (Number(tipAmount) > 0 ? Number(tipAmount).toFixed(2) : undefined) : undefined)}
                     disabled={busy !== null || owned || (sku.kind === "tip" && !(Number(tipAmount) > 0))}
                   >
                     {owned ? "Active" : busy === sku.id ? "Opening…" : sku.kind === "tip" ? "Send tip" : "Unlock"}
