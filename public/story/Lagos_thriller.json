@@ -199,7 +199,23 @@
           "label": "Continue to page 10",
           "target": "page-10"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Beeping noise.mp3",
+            "paragraph": 1,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Tense tone.mp3",
+            "paragraph": 4,
+            "sentence": 0,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-10",
