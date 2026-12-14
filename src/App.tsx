@@ -286,13 +286,7 @@ export default function App() {
       }
     } catch (err) {
       const status = (err as { status?: number }).status;
-      setStoreError(
-        status === 501
-          ? "Bachs keys are configured, but the live checkout call is not wired yet."
-          : status === 400
-            ? "Check the email and the consent box, then try again."
-            : "The checkout could not be created. Try again in a moment."
-      );
+      setStoreError(err instanceof Error ? err.message : "The checkout could not be created. Please try again.");
     } finally {
       setBusySku(null);
     }
