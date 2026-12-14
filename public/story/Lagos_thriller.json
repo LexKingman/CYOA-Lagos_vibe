@@ -64,7 +64,35 @@
           "label": "The Controlled Descent: You hook your fingers into the crumbling ledge and try to scale down the rusted drainage pipe, it’s safe but will you be safe?",
           "target": "page-17"
         }
-      ]
+      ],
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Tense tone.mp3",
+            "paragraph": 0,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Footsteps.mp3",
+            "paragraph": 0,
+            "sentence": 2,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Window opening .mp3",
+            "paragraph": 2,
+            "sentence": 0,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Wind blowing.mp3",
+            "paragraph": 2,
+            "sentence": 2,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-4",
