@@ -285,7 +285,6 @@ export default function App() {
         window.location.assign(checkout.url);
       }
     } catch (err) {
-      const status = (err as { status?: number }).status;
       setStoreError(err instanceof Error ? err.message : "The checkout could not be created. Please try again.");
     } finally {
       setBusySku(null);
