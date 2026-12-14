@@ -163,8 +163,8 @@ async function createBachsCheckout(request, env, reader, url) {
   const cancelUrl = new URL("/", origin); cancelUrl.searchParams.set("payment", "cancelled");
   const checkoutRowId = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO checkouts (id, reader_id, provider, provider_reference, sku_id, amount_minor, currency, status, email_snapshot) VALUES (?, ?, 'bachs', ?, ?, ?, ?, 'pending', ?)"
-  ).bind(checkoutRowId, reader.readerId, reference, sku.id, amountMinor, CURRENCY, account?.email ?? null).run();
+    "INSERT INTO checkouts (id, reader_id, device_id, provider, provider_reference, sku_id, amount_minor, currency, status, email_snapshot) VALUES (?, ?, ?, 'bachs', ?, ?, ?, ?, 'pending', ?)"
+  ).bind(checkoutRowId, reader.readerId, reader.deviceId, reference, sku.id, amountMinor, CURRENCY, account?.email ?? null).run();
 
   const baseUrl = env.BACHS_ENV === "production" ? "https://api.bachs.io" : "https://sandbox-api.bachs.io";
   const payload = {
@@ -203,32 +203,39 @@ async function createBachsCheckout(request, env, reader, url) {
   return json({ url: result.checkout_url, reference, provider: "bachs" });
 }
 
-async function entitlements(readerId, env) {
+async function entitlements(reader, env) {
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN pe.event_type='payment_succeeded' THEN pe.amount_minor WHEN pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS lifetime_cents,
-       COALESCE(SUM(CASE WHEN c.sku_id='patron' AND pe.event_type='payment_succeeded' AND NOT EXISTS (
-         SELECT 1 FROM restore_codes rc WHERE rc.checkout_id=c.id AND rc.revoked_at IS NULL
-       ) THEN pe.amount_minor WHEN c.sku_id='patron' AND pe.event_type='payment_refunded' THEN -pe.amount_minor ELSE 0 END),0) AS patron_net
-     FROM purchase_events pe JOIN checkouts c ON c.id=pe.checkout_id WHERE pe.reader_id=?`
-  ).bind(readerId).first();
-  const transferred = await env.DB.prepare(
-    `SELECT 1 FROM restore_codes rc JOIN checkouts c ON c.id=rc.checkout_id
-       JOIN purchase_events pe ON pe.checkout_id=c.id AND pe.event_type='payment_succeeded'
-      WHERE rc.reader_id=? AND rc.revoked_at IS NULL AND c.status='paid' AND c.sku_id='patron'
-        AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
-      LIMIT 1`
-  ).bind(readerId).first();
-  return { privileges: Number(totals?.patron_net ?? 0) > 0 || Boolean(transferred), lifetimeCents: Math.max(0, Number(totals?.lifetime_cents ?? 0)), restoreCodes: [] };
+       COALESCE(SUM(CASE
+         WHEN c.sku_id='patron' AND pe.event_type='payment_succeeded'
+           AND (NOT EXISTS (SELECT 1 FROM restore_codes rc WHERE rc.checkout_id=c.id AND rc.revoked_at IS NULL)
+             OR EXISTS (SELECT 1 FROM restore_codes rc WHERE rc.checkout_id=c.id AND rc.revoked_at IS NULL
+               AND rc.reader_id=? AND rc.current_device_id=?))
+         THEN pe.amount_minor
+         WHEN c.sku_id='patron' AND pe.event_type='payment_refunded' THEN -pe.amount_minor
+         ELSE 0 END),0) AS patron_net
+     FROM purchase_events pe JOIN checkouts c ON c.id=pe.checkout_id
+     WHERE (c.reader_id=? OR c.device_id=? OR EXISTS (
+       SELECT 1 FROM restore_codes owned WHERE owned.checkout_id=c.id AND owned.reader_id=? AND owned.current_device_id=? AND owned.revoked_at IS NULL
+     ))`
+  ).bind(reader.readerId, reader.deviceId, reader.readerId, reader.deviceId, reader.readerId, reader.deviceId).first();
+  return {
+    privileges: Number(totals?.patron_net ?? 0) > 0,
+    lifetimeCents: Math.max(0, Number(totals?.lifetime_cents ?? 0)),
+    restoreCodes: []
+  };
 }
 async function issueRestoreCode(reader, env) {
   const purchase = await env.DB.prepare(
     `SELECT c.id FROM checkouts c JOIN purchase_events pe ON pe.checkout_id=c.id
-      WHERE (c.reader_id=? OR EXISTS (SELECT 1 FROM restore_codes owned WHERE owned.checkout_id=c.id AND owned.reader_id=? AND owned.revoked_at IS NULL))
+      LEFT JOIN restore_codes rc ON rc.checkout_id=c.id AND rc.revoked_at IS NULL
+      WHERE (c.device_id=? OR c.reader_id=? OR (rc.reader_id=? AND rc.current_device_id=?))
         AND c.sku_id='patron' AND c.status='paid' AND pe.event_type='payment_succeeded'
         AND NOT EXISTS (SELECT 1 FROM purchase_events refund WHERE refund.checkout_id=c.id AND refund.event_type='payment_refunded')
+        AND (rc.id IS NULL OR (rc.reader_id=? AND (rc.current_device_id=? OR rc.current_device_id IS NULL)))
       ORDER BY pe.occurred_at DESC LIMIT 1`
-  ).bind(reader.readerId, reader.readerId).first();
+  ).bind(reader.deviceId, reader.readerId, reader.readerId, reader.deviceId, reader.readerId, reader.deviceId).first();
   if (!purchase) return json({ error: "No confirmed Full Privileges purchase was found." }, 404);
   const code = [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
   const codeHash = await sha256(code);
@@ -267,7 +274,7 @@ async function restorePurchase(request, env, reader) {
     "UPDATE restore_codes SET reader_id=?, current_device_id=?, last_used_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND code_hash=? AND revoked_at IS NULL"
   ).bind(reader.readerId, reader.deviceId, match.id, codeHash).run();
   if (!updated.meta.changes) return json({ error: "That code has already moved. Try again." }, 409);
-  return json(await entitlements(reader.readerId, env));
+  return json(await entitlements(reader, env));
 }
 async function accountInfo(readerId, env) {
   const reader = await env.DB.prepare(
@@ -289,7 +296,7 @@ async function createSession(request, env) {
     env.DB.prepare("INSERT INTO devices (id, reader_id, label, device_secret_hash) VALUES (?, ?, ?, ?)").bind(deviceId, readerId, deviceLabel(request.headers.get("user-agent") ?? ""), deviceSecretHash),
     env.DB.prepare("INSERT INTO sessions (id, reader_id, device_id, token_hash, expires_at) VALUES (?, ?, ?, ?, ?)").bind(sessionId, readerId, deviceId, tokenHash, expiresAt)
   ]);
-  return json({ token, ...(await entitlements(readerId, env)) });
+  return json({ token, ...(await entitlements({ readerId, deviceId }, env)) });
 }
 function deviceLabel(userAgent) {
   const ua = userAgent.slice(0, 240);
@@ -326,7 +333,7 @@ async function register(request, env, reader) {
     "UPDATE readers SET email = ?, email_normalized = ?, password_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized IS NULL"
   ).bind(email, email, hash, reader.readerId).run();
   const account = await accountInfo(reader.readerId, env);
-  return json({ account, ...(await entitlements(reader.readerId, env)) }, 201);
+  return json({ account, ...(await entitlements(reader, env)) }, 201);
 }
 async function login(request, env, reader) {
   const body = await request.json().catch(() => ({}));
@@ -345,10 +352,14 @@ async function login(request, env, reader) {
     return json({ error: "This account already has three active devices. Sign out or revoke a device before adding another.", code: "DEVICE_LIMIT", ...(await accountInfo(target.id, env)) }, 409);
   }
   await env.DB.batch([
+    // Attach purchases made in this anonymous browser session to the account being signed into.
+    env.DB.prepare("UPDATE checkouts SET reader_id = ? WHERE reader_id = ? AND email_snapshot IS NULL").bind(target.id, reader.readerId),
+    env.DB.prepare("UPDATE purchase_events SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
+    env.DB.prepare("UPDATE restore_codes SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
     env.DB.prepare("UPDATE devices SET reader_id = ?, label = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, deviceLabel(request.headers.get("user-agent") ?? ""), reader.deviceId),
     env.DB.prepare("UPDATE sessions SET reader_id = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, reader.sessionId)
   ]);
-  return json({ account: await accountInfo(target.id, env), ...(await entitlements(target.id, env)) });
+  return json({ account: await accountInfo(target.id, env), ...(await entitlements({ readerId: target.id, deviceId: reader.deviceId }, env)) });
 }
 async function handleApi(request, env, url) {
   if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
@@ -418,9 +429,9 @@ async function handleApi(request, env, url) {
   }
   if (url.pathname === "/api/restore" && request.method === "POST") return reader ? restorePurchase(request, env, reader) : json({ error: "A valid reader session is required." }, 401);
   if (url.pathname === "/api/restore-code" && request.method === "POST") return reader ? issueRestoreCode(reader, env) : json({ error: "A valid reader session is required." }, 401);
-  if (url.pathname === "/api/entitlements" && request.method === "GET") return json(await entitlements(reader.readerId, env));
+  if (url.pathname === "/api/entitlements" && request.method === "GET") return json(await entitlements(reader, env));
   if (url.pathname === "/api/hint" && request.method === "GET") {
-    const access = await entitlements(reader.readerId, env);
+    const access = await entitlements(reader, env);
     if (!access.privileges) return json({ error: "Full privileges are required to reveal hints." }, 402);
     const nodeId = url.searchParams.get("node") ?? "";
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(nodeId)) return json({ error: "A valid page id is required." }, 400);
