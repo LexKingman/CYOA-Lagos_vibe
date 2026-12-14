@@ -82,9 +82,9 @@ export function CueParagraph({
   return (
     <p className={dropCap ? "para drop-cap" : "para"}>
       {sentences.map((sentence, i) => {
-        const cue = mine.find((c) => (c.sentence ?? 0) === i);
-        return cue ? (
-          <CueSentence key={i} text={sentence} cue={cue} nodeId={nodeId} sentenceIndex={i} />
+        const sentenceCues = mine.filter((c) => (c.sentence ?? 0) === i);
+        return sentenceCues.length ? (
+          <CueSentence key={i} text={sentence} cues={sentenceCues} nodeId={nodeId} sentenceIndex={i} />
         ) : (
           <span key={i}>{renderInlineText(sentence)} </span>
         );
@@ -95,12 +95,12 @@ export function CueParagraph({
 
 function CueSentence({
   text,
-  cue,
+  cues,
   nodeId,
   sentenceIndex
 }: {
   text: string;
-  cue: AudioCue;
+  cues: AudioCue[];
   nodeId: string;
   sentenceIndex: number;
 }) {
@@ -123,14 +123,16 @@ function CueSentence({
           fired.current = true;
           // Re-entry asks audio to play; the audio layer ignores it if the
           // previous playback is still running, and replays after it has ended.
-          void audio.play(cue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
+          for (const cue of cues) {
+            void audio.play(cue, `${nodeId}:${cue.paragraph}:${sentenceIndex}:${cue.src}`);
+          }
         }
       },
       { threshold: 0.85, rootMargin: "0px 0px -10% 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cue, nodeId, sentenceIndex]);
+  }, [cues, nodeId, sentenceIndex]);
 
   return (
     <span ref={ref} className="cue-line" title="Sound cue">
