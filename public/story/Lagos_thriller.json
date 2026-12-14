@@ -1067,7 +1067,41 @@
       "title": "THE GHOST'S REQUIEM",
       "text": "\"No,\" you say, your voice echoing off the lodge walls. \"Igboho is loyal. If there’s a snake in this room, Senator, it isn't him. It’s the man who’s so afraid of his own shadow that he’s ready to sell his best soldiers back to the Agency.\"\n\nDanfuga’s face doesn't redden; it goes pale. He lets out a soft, dry laugh. \"I thought you were smarter, Toby. I really did.\"\n\nHe presses a button on a small, black transmitter.\n\nA Trap Springs.\n\nThe heavy oak doors of the lodge slam shut, the bolts sliding home with a mechanical thud. Outside, the roar of a Hilux engine revs high, and the windows shatter under a hail of gunfire. You dive behind a heavy mahogany desk as Danfuga slips through a hidden panel, vanishing into the structure of the house.\n\nThe door kicks open. Igboho steps in, but he isn’t carrying a suitcase. He’s carrying his service rifle, and his face is a mask of fear and rage. “We’re surrounded,Toby. Where’s the chief… what’s happening?” He screams.\n\n“It was a trap Igboho. Danfuga has sold us to the Agency, and with what I heard outside.. The boys are probably dead” You replied.\n\n\"But we destroyed the Agency Toby, how is this possible?” Igboho asks with a puzzled expression showing utter confusion.\n\nYou don’t have an answer for him. Yes the Agency has tentacles all around the world, but to regroup and come clean up this fast? There’s something else at play.\n\n“We’ll figure that out later, let’s get out of here first” You say.\n\nYou roll, drawing your sidearm, not just to kill, but to survive. The room becomes a blur of muzzle flashes and splintering furniture. You take a hit to the side—a hot, searing iron that knocks the breath from your lungs. You fire back, you’re pretty sure you heard a hit too. The gunfight goes on for several minutes before it finally comes to an end. Ighoho has been shot on the shoulder also, he isn’t losing as much blood as you are though.\n\nThe surviving members of the elite guards swarm the room, 3 agents. You aren’t happy but you are proud they stood their ground. You’re bleeding out, slumped against the wall, when a notification pops up.\n\nSource: AYO449812366 Message: <em>I linked the Senator to the Agency. I helped him get what he wanted.. And he helped me get what i wanted. Rest in pieces.</em>\n\nIgboho, clutching his shattered shoulder, crawls toward the phone. His eyes widen as he sees it. Igboho looks from the screen to your dying eyes. The realization hits him hard.\n\n“Chief must pay” he says.\n\n\"He's at the dock,\" you whisper, your vision fading into gray. \"End it.\"\n\nYou never really trusted Chief Danfuga, so you had pre-installed a tracker on his phone. It’s a shame you didn’t expect him to have support.\n\nIgboho stands, his face hardened into a mask of cold vengeance. He doesn't look back. He signals the Guards, and they move like a black tide toward the shoreline. A moment later, the night is torn apart by an explosion that lights up the Atlantic, followed by the relentless chatter of rifles. Danfuga’s \"Presidency\" ends in the surf of Badagry.\n\nYou lean your head back, the cold salt air filling your lungs for the last time. No one is beside you, but it doesn’t matter now. The Agency is exposed, Danfuga is dead, and there’s a strange peace setting in your mind. You close your eyes and embrace it.",
       "kind": "gameover",
-      "epitaph": "Dead end."
+      "epitaph": "Dead end.",
+      "media": {
+        "audio": [
+          {
+            "src": "/media/audio/Gunshot.mp3",
+            "paragraph": 4,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/And more gunshots.mp3",
+            "paragraph": 10,
+            "sentence": 1,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/More gunshots.mp3",
+            "paragraph": 10,
+            "sentence": 3,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/And more gunshots.mp3",
+            "paragraph": 10,
+            "sentence": 4,
+            "volume": 0.7
+          },
+          {
+            "src": "/media/audio/Notification.mp3",
+            "paragraph": 11,
+            "sentence": 2,
+            "volume": 0.7
+          }
+        ]
+      }
     },
     {
       "id": "page-81",
