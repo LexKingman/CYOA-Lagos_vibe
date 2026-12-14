@@ -133,6 +133,7 @@ export function StoreSheet({
             !account && <button type="button" className="btn btn--primary" disabled={codeBusy || busy !== null} onClick={async () => {
               setCodeBusy(true);
               try { setIssuedCode((await onIssueRestoreCode()).toUpperCase()); }
+              catch { /* the parent displays the service error */ }
               finally { setCodeBusy(false); }
             }}>{codeBusy ? "Creating code…" : "Create recovery code"}</button>
           ))}
