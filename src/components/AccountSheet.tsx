@@ -13,11 +13,11 @@ export function AccountSheet({
   onClose
 }: {
   account: ReaderAccount | null;
-  onRegister: (email: string, password: string) => Promise<void>;
+  onRegister: (email: string, password: string) => Promise<boolean>;
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => Promise<void>;
   onRevoke: (id: string) => Promise<void>;
-  onResendVerification: () => Promise<void>;
+  onResendVerification: () => Promise<boolean>;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("register");
@@ -35,10 +35,16 @@ export function AccountSheet({
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
-      if (mode === "register") await onRegister(email.trim(), password);
-      else await onLogin(email.trim(), password);
+      if (mode === "register") {
+        const sent = await onRegister(email.trim(), password);
+        setMessage(sent
+          ? "Your account has been created and a verification link has been sent. Check your inbox and spam folder."
+          : "Your account has been created, but the verification email could not be sent. Use Resend verification link below to try again.");
+      } else {
+        await onLogin(email.trim(), password);
+        setMessage("You are signed in on this device.");
+      }
       setPassword("");
-      setMessage("Your account is ready on this device.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "The account request failed.");
     } finally { setBusy(false); }
@@ -52,13 +58,19 @@ export function AccountSheet({
             <p><strong>{account.email}</strong></p>
             <p>{account.devices.filter((d) => d.active).length} of {account.maxDevices} active devices</p>
           </div>
+          {message && <p className="owned-note" role="status">{message}</p>}
           {!account.emailVerified && (
             <div className="owned-note" role="status">
               <p><strong>Verify your email address</strong></p>
-              <p>We sent you a verification link. Open it to confirm this email address and enable account syncing.</p>
+              <p>Confirm this email address to enable account syncing. If you did not receive the verification email, you can request another link below.</p>
               <button type="button" className="btn btn--quiet" disabled={busy} onClick={async () => {
                 setBusy(true); setError(""); setMessage("");
-                try { await onResendVerification(); setMessage("A fresh verification link has been sent. Check your inbox and spam folder."); }
+                try {
+                  const sent = await onResendVerification();
+                  setMessage(sent
+                    ? "A fresh verification link has been sent. Check your inbox and spam folder."
+                    : "This email address is already verified.");
+                }
                 catch (e) { setError(e instanceof Error ? e.message : "Could not send a verification email."); }
                 finally { setBusy(false); }
               }}>Resend verification link</button>
