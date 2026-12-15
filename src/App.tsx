@@ -122,12 +122,17 @@ export default function App() {
 
   useEffect(() => {
     let live = true;
-    const paymentReturned = new URLSearchParams(window.location.search).get("payment") === "success";
-    if (paymentReturned) {
+    const query = new URLSearchParams(window.location.search);
+    const paymentReturned = query.get("payment") === "success";
+    const emailVerification = query.get("email_verified");
+    if (paymentReturned || emailVerification) {
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete("payment");
+      cleanUrl.searchParams.delete("email_verified");
       window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search);
-      setNotice("Payment returned successfully. Confirming it with the payment provider…");
+      if (paymentReturned) setNotice("Payment returned successfully. Confirming it with the payment provider…");
+      else if (emailVerification === "success") setNotice("Your email address has been verified.");
+      else setNotice("That verification link is invalid or has expired. You can request a new one from your account.");
     }
     void ensureSession().then(async (e) => {
       if (!live || !e) return;
@@ -337,6 +342,15 @@ export default function App() {
     const result = await api.login(email, password);
     await finishAccountAuth(result);
   };
+  const resendVerification = async () => {
+    const result = await api.resendVerification();
+    if (result.alreadyVerified) {
+      const latest = await api.account();
+      setAccount(latest.account);
+      return;
+    }
+    if (!result.sent) throw new Error("The verification email could not be sent. Please try again shortly.");
+  };
   const logoutAccount = async () => {
     await api.logout();
     setAccount(null);
@@ -455,6 +469,7 @@ export default function App() {
               the nation. You don’t pack much; a duffel bag containing 120,000 naira, your
               ‘tools’, your laptop &amp; phone, a few clothes and some files.
             </p>
+            <p className="title-note">Sound warning: this story includes ambient sounds and sudden sound effects. If you are sensitive to loud or unexpected audio, lower your device volume or mute it before you begin.</p>
             <h3 className="front-matter-subtitle">How to Play</h3>
             <ol className="front-matter-list">
               <li><strong>The Links:</strong> Do not read this book front-to-back. At the end of each section, you will be given choices. Click the blue link to “jump” to your destiny.</li>
@@ -481,7 +496,7 @@ export default function App() {
           </p>
         </div>
         {sheet === "account" && (
-          <AccountSheet account={account} onRegister={registerAccount} onLogin={loginAccount} onLogout={logoutAccount} onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }} onClose={() => setSheet(null)} />
+          <AccountSheet account={account} onRegister={registerAccount} onLogin={loginAccount} onLogout={logoutAccount} onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }} onResendVerification={resendVerification} onClose={() => setSheet(null)} />
         )}
         {sheet === "store" && (
           <StoreSheet
@@ -675,6 +690,7 @@ export default function App() {
           onLogin={loginAccount}
           onLogout={logoutAccount}
           onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }}
+          onResendVerification={resendVerification}
           onClose={() => setSheet(null)}
         />
       )}
