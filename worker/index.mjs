@@ -479,14 +479,16 @@ async function handleApi(request, env, url) {
     return json(await accountInfo(reader.readerId, env));
   }
   if (url.pathname === "/api/progress" && request.method === "GET") {
-    const account = await env.DB.prepare("SELECT email_normalized FROM readers WHERE id = ?").bind(reader.readerId).first();
+    const account = await env.DB.prepare("SELECT email_normalized, email_verified_at FROM readers WHERE id = ?").bind(reader.readerId).first();
     if (!account?.email_normalized) return json({ error: "Create an account to sync reading progress." }, 403);
+    if (!account.email_verified_at) return json({ error: "Verify your email address to sync reading progress." }, 403);
     const row = await env.DB.prepare("SELECT story_version AS storyVersion, state_json AS stateJson, updated_at AS updatedAt FROM reader_progress WHERE reader_id = ? AND slot_name = 'Main'").bind(reader.readerId).first();
     return json({ progress: row ? { storyVersion: row.storyVersion, state: JSON.parse(row.stateJson), updatedAt: row.updatedAt } : null });
   }
   if (url.pathname === "/api/progress" && request.method === "PUT") {
-    const account = await env.DB.prepare("SELECT email_normalized FROM readers WHERE id = ?").bind(reader.readerId).first();
+    const account = await env.DB.prepare("SELECT email_normalized, email_verified_at FROM readers WHERE id = ?").bind(reader.readerId).first();
     if (!account?.email_normalized) return json({ error: "Create an account to sync reading progress." }, 403);
+    if (!account.email_verified_at) return json({ error: "Verify your email address to sync reading progress." }, 403);
     const raw = await request.text();
     if (new TextEncoder().encode(raw).length > MAX_PROGRESS_BYTES) return json({ error: "Save is too large." }, 413);
     let body;
