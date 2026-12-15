@@ -58,6 +58,8 @@ export const api = {
     await ensureSession();
     return call<AccountResult>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
   },
+  resendVerification: () =>
+    call<{ sent: boolean; alreadyVerified?: boolean }>("/api/auth/resend-verification", { method: "POST" }),
   logout: async () => {
     await call<{ok:boolean}>("/api/auth/logout", { method: "POST" });
     clearSessionToken();
