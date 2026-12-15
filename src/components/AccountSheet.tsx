@@ -9,6 +9,7 @@ export function AccountSheet({
   onLogin,
   onLogout,
   onRevoke,
+  onResendVerification,
   onClose
 }: {
   account: ReaderAccount | null;
@@ -16,6 +17,7 @@ export function AccountSheet({
   onLogin: (email: string, password: string) => Promise<void>;
   onLogout: () => Promise<void>;
   onRevoke: (id: string) => Promise<void>;
+  onResendVerification: () => Promise<void>;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("register");
@@ -50,6 +52,18 @@ export function AccountSheet({
             <p><strong>{account.email}</strong></p>
             <p>{account.devices.filter((d) => d.active).length} of {account.maxDevices} active devices</p>
           </div>
+          {!account.emailVerified && (
+            <div className="owned-note" role="status">
+              <p><strong>Verify your email address</strong></p>
+              <p>We sent you a verification link. Open it to confirm this email address and enable account syncing.</p>
+              <button type="button" className="btn btn--quiet" disabled={busy} onClick={async () => {
+                setBusy(true); setError(""); setMessage("");
+                try { await onResendVerification(); setMessage("A fresh verification link has been sent. Check your inbox and spam folder."); }
+                catch (e) { setError(e instanceof Error ? e.message : "Could not send a verification email."); }
+                finally { setBusy(false); }
+              }}>Resend verification link</button>
+            </div>
+          )}
           <h3>Devices</h3>
           <ul className="sku-list">
             {account.devices.map((device) => (
