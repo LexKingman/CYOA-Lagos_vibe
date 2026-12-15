@@ -493,6 +493,21 @@
   max-width: 44ch;
 }
 
+.sound-warning {
+  max-width: 52ch;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--rule));
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  line-height: 1.55;
+}
+
+.sound-warning strong {
+  color: var(--accent);
+}
+
 .ios-hint {
   position: fixed;
   left: var(--space-4);
