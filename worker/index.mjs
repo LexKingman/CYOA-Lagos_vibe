@@ -319,6 +319,60 @@ async function authRateLimited(request, env, email) {
   ).bind(ipHash, emailHash).first();
   return Number(count?.total ?? 0) > 10;
 }
+const SENDLIBERTY_FROM = '"Of Kin and Gold" <of.kin.and.gold.lagos@gmail.com>';
+async function sendVerificationEmail(env, email, token, origin) {
+  if (!env.SENDLIBERTY_API_KEY) return false;
+  const link = new URL("/api/auth/verify", origin);
+  link.searchParams.set("token", token);
+  const subject = "Verify your email for Of Kin and Gold";
+  const text = `Welcome to Of Kin and Gold. Verify your email address by opening this link: ${link.toString()}\n\nThis link expires in 30 minutes. If you did not create this account, you can ignore this email.`;
+  const html = `<p>Welcome to <strong>Of Kin and Gold</strong>.</p><p>Confirm your email address by opening the link below:</p><p><a href="${link.toString()}">Verify my email</a></p><p>This link expires in 30 minutes. If you did not create this account, you can ignore this email.</p>`;
+  const response = await fetch("https://sendliberty.com/api/send", {
+    method: "POST",
+    headers: { authorization: "Bearer " + env.SENDLIBERTY_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ from: SENDLIBERTY_FROM, to: email, subject, html, text })
+  });
+  if (!response.ok) {
+    console.error("Sendliberty verification email failed", response.status);
+    return false;
+  }
+  return true;
+}
+async function createEmailVerification(readerId, email, env, origin) {
+  const token = randomToken(32);
+  const tokenHash = await sha256(token);
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  await env.DB.prepare(
+    "UPDATE email_tokens SET consumed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reader_id = ? AND purpose = 'verify_email' AND consumed_at IS NULL"
+  ).bind(readerId).run();
+  await env.DB.prepare(
+    "INSERT INTO email_tokens (id, reader_id, email_normalized, token_hash, purpose, expires_at) VALUES (?, ?, ?, ?, 'verify_email', ?)"
+  ).bind(crypto.randomUUID(), readerId, email, tokenHash, expiresAt).run();
+  return sendVerificationEmail(env, email, token, origin);
+}
+async function verifyEmailToken(request, env, url) {
+  const token = url.searchParams.get("token") ?? "";
+  if (!/^[A-Za-z0-9_-]{40,}$/.test(token)) return Response.redirect(new URL("/?email_verified=invalid", url.origin), 303);
+  const tokenHash = await sha256(token);
+  const record = await env.DB.prepare(
+    "SELECT id, reader_id, email_normalized FROM email_tokens WHERE token_hash = ? AND purpose = 'verify_email' AND consumed_at IS NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now') LIMIT 1"
+  ).bind(tokenHash).first();
+  if (!record) return Response.redirect(new URL("/?email_verified=expired", url.origin), 303);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE readers SET email_verified_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized = ?").bind(record.reader_id, record.email_normalized),
+    env.DB.prepare("UPDATE email_tokens SET consumed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND consumed_at IS NULL").bind(record.id)
+  ]);
+  return Response.redirect(new URL("/?email_verified=success", url.origin), 303);
+}
+async function resendVerification(request, env, reader, url) {
+  const account = await env.DB.prepare("SELECT email, email_normalized, email_verified_at FROM readers WHERE id = ?").bind(reader.readerId).first();
+  if (!account?.email_normalized) return json({ error: "Create an account before requesting email verification." }, 400);
+  if (account.email_verified_at) return json({ sent: false, alreadyVerified: true });
+  if (await authRateLimited(request, env, account.email_normalized)) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
+  const sent = await createEmailVerification(reader.readerId, account.email_normalized, env, url.origin);
+  return json({ sent }, sent ? 200 : 503);
+}
+
 async function register(request, env, reader) {
   const body = await request.json().catch(() => ({}));
   const email = normalizeEmail(body.email), password = body.password;
@@ -334,8 +388,9 @@ async function register(request, env, reader) {
   ).bind(email, email, hash, reader.readerId).run();
   // The account now replaces this browser's anonymous recovery code and supports up to three devices.
   await env.DB.prepare("UPDATE restore_codes SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reader_id = ? AND revoked_at IS NULL").bind(reader.readerId).run();
+  const verificationSent = await createEmailVerification(reader.readerId, email, env, new URL(request.url).origin);
   const account = await accountInfo(reader.readerId, env);
-  return json({ account, ...(await entitlements(reader, env)) }, 201);
+  return json({ account, verificationSent, ...(await entitlements(reader, env)) }, 201);
 }
 async function login(request, env, reader) {
   const body = await request.json().catch(() => ({}));
@@ -384,6 +439,7 @@ async function handleApi(request, env, url) {
   if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
 
   if (!env.DB) return json({ error: "Database unavailable." }, 503);
+  if (url.pathname === "/api/auth/verify" && request.method === "GET") return verifyEmailToken(request, env, url);
   const reader = await currentReader(request, env);
   if (url.pathname.startsWith("/api/auth/") && !reader) return json({ error: "A valid reader session is required." }, 401);
 
@@ -393,6 +449,7 @@ async function handleApi(request, env, url) {
   }
   if (url.pathname === "/api/auth/register" && request.method === "POST") return register(request, env, reader);
   if (url.pathname === "/api/auth/login" && request.method === "POST") return login(request, env, reader);
+  if (url.pathname === "/api/auth/resend-verification" && request.method === "POST") return resendVerification(request, env, reader, url);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") {
     await env.DB.batch([
       env.DB.prepare("UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(reader.sessionId),
