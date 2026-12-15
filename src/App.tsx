@@ -337,6 +337,7 @@ export default function App() {
   const registerAccount = async (email: string, password: string) => {
     const result = await api.register(email, password);
     await finishAccountAuth(result);
+    return result.verificationSent;
   };
   const loginAccount = async (email: string, password: string) => {
     const result = await api.login(email, password);
@@ -347,9 +348,10 @@ export default function App() {
     if (result.alreadyVerified) {
       const latest = await api.account();
       setAccount(latest.account);
-      return;
+      return false;
     }
     if (!result.sent) throw new Error("The verification email could not be sent. Please try again shortly.");
+    return true;
   };
   const logoutAccount = async () => {
     await api.logout();
@@ -469,7 +471,7 @@ export default function App() {
               the nation. You don’t pack much; a duffel bag containing 120,000 naira, your
               ‘tools’, your laptop &amp; phone, a few clothes and some files.
             </p>
-            <p className="title-note">Sound warning: this story includes ambient sounds and sudden sound effects. If you are sensitive to loud or unexpected audio, lower your device volume or mute it before you begin.</p>
+            <p className="title-note sound-warning" role="note"><strong>Sound warning:</strong> This story includes ambient sounds and sudden sound effects. If you are sensitive to loud or unexpected audio, lower your device volume or mute it before you begin.</p>
             <h3 className="front-matter-subtitle">How to Play</h3>
             <ol className="front-matter-list">
               <li><strong>The Links:</strong> Do not read this book front-to-back. At the end of each section, you will be given choices. Click the blue link to “jump” to your destiny.</li>
