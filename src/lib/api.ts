@@ -52,7 +52,7 @@ export const api = {
   account: () => call<AccountResult>("/api/account"),
   register: async (email: string, password: string) => {
     await ensureSession();
-    return call<AccountResult>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) });
+    return call<AccountResult & { verificationSent: boolean }>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password }) });
   },
   login: async (email: string, password: string) => {
     await ensureSession();
