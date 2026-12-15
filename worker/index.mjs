@@ -347,10 +347,25 @@ async function login(request, env, reader) {
   ).bind(email).first();
   if (!target || !(await verifyPassword(password, target.password_hash))) return json({ error: "Email or password is incorrect." }, 401);
 
-  const active = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM devices WHERE reader_id = ? AND revoked_at IS NULL AND id <> ?"
-  ).bind(target.id, reader.deviceId ?? "").first();
-  if (Number(active?.total ?? 0) >= MAX_DEVICES) {
+  // Claim this browser/device slot atomically. The capacity check is part of the
+  // UPDATE itself so two simultaneous logins cannot both take the final slot.
+  const claimed = await env.DB.prepare(
+    `UPDATE devices SET reader_id = ?, label = ?
+      WHERE id = ? AND revoked_at IS NULL
+        AND (reader_id = ? OR (
+          SELECT COUNT(*) FROM devices
+           WHERE reader_id = ? AND revoked_at IS NULL AND id <> ?
+        ) < ?)`
+  ).bind(
+    target.id,
+    deviceLabel(request.headers.get("user-agent") ?? ""),
+    reader.deviceId,
+    target.id,
+    target.id,
+    reader.deviceId ?? "",
+    MAX_DEVICES
+  ).run();
+  if (!claimed.meta.changes) {
     return json({ error: "This account already has three active devices. Sign out or revoke a device before adding another.", code: "DEVICE_LIMIT", ...(await accountInfo(target.id, env)) }, 409);
   }
   await env.DB.batch([
@@ -359,7 +374,6 @@ async function login(request, env, reader) {
     env.DB.prepare("UPDATE purchase_events SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
     // An account supersedes recovery codes owned by the anonymous reader being linked.
     env.DB.prepare("UPDATE restore_codes SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reader_id = ? AND revoked_at IS NULL").bind(reader.readerId),
-    env.DB.prepare("UPDATE devices SET reader_id = ?, label = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, deviceLabel(request.headers.get("user-agent") ?? ""), reader.deviceId),
     env.DB.prepare("UPDATE sessions SET reader_id = ? WHERE id = ? AND revoked_at IS NULL").bind(target.id, reader.sessionId)
   ]);
   return json({ account: await accountInfo(target.id, env), ...(await entitlements({ readerId: target.id, deviceId: reader.deviceId }, env)) });
