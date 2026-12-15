@@ -426,6 +426,7 @@ export default function App() {
   if (bootState === "failed") {
     return (
       <div className="title-screen">
+        <UpdatePrompt />
         <div className="title-inner">
           <p className="kicker">{BOOK_TITLE}</p>
           <h1 className="title-display">The story did not load</h1>
@@ -526,6 +527,9 @@ export default function App() {
         Skip to the story
       </a>
       <UpdatePrompt />
+      <p className="title-note sound-warning reader-sound-warning" role="note">
+        <strong>Sound warning:</strong> This story includes ambient sounds and sudden sound effects. If you are sensitive to loud or unexpected audio, lower your device volume or mute it before continuing.
+      </p>
       <AchievementPopup nodeId={game.nodeId} enabled={started} />
       <header className="topbar">
         <button
