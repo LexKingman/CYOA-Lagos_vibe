@@ -114,7 +114,7 @@ export const audio = {
         const source = c.createBufferSource();
         source.buffer = buffer;
         const gain = c.createGain();
-        gain.gain.value = Math.max(0, Math.min(1, clip.volume ?? 1));
+        gain.gain.value = Math.max(0, Math.min(1.5, clip.volume ?? 1));
         source.connect(gain).connect(master);
         const ended = new Promise<void>((resolve) => {
           source.onended = () => resolve();
