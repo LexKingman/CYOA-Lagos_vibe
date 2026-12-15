@@ -327,16 +327,21 @@ async function sendVerificationEmail(env, email, token, origin) {
   const subject = "Verify your email for Of Kin and Gold";
   const text = `Welcome to Of Kin and Gold. Verify your email address by opening this link: ${link.toString()}\n\nThis link expires in 30 minutes. If you did not create this account, you can ignore this email.`;
   const html = `<p>Welcome to <strong>Of Kin and Gold</strong>.</p><p>Confirm your email address by opening the link below:</p><p><a href="${link.toString()}">Verify my email</a></p><p>This link expires in 30 minutes. If you did not create this account, you can ignore this email.</p>`;
-  const response = await fetch("https://sendliberty.com/api/send", {
-    method: "POST",
-    headers: { authorization: "Bearer " + env.SENDLIBERTY_API_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ from: SENDLIBERTY_FROM, to: email, subject, html, text })
-  });
-  if (!response.ok) {
-    console.error("Sendliberty verification email failed", response.status);
+  try {
+    const response = await fetch("https://sendliberty.com/api/send", {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.SENDLIBERTY_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: SENDLIBERTY_FROM, to: email, subject, html, text })
+    });
+    if (!response.ok) {
+      console.error("Sendliberty verification email failed", response.status);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Sendliberty verification email request failed", error instanceof Error ? error.name : typeof error);
     return false;
   }
-  return true;
 }
 async function createEmailVerification(readerId, email, env, origin) {
   const token = randomToken(32);
