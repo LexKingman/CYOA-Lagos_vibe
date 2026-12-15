@@ -358,10 +358,13 @@ async function verifyEmailToken(request, env, url) {
     "SELECT id, reader_id, email_normalized FROM email_tokens WHERE token_hash = ? AND purpose = 'verify_email' AND consumed_at IS NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now') LIMIT 1"
   ).bind(tokenHash).first();
   if (!record) return Response.redirect(new URL("/?email_verified=expired", url.origin), 303);
-  await env.DB.batch([
-    env.DB.prepare("UPDATE readers SET email_verified_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized = ?").bind(record.reader_id, record.email_normalized),
-    env.DB.prepare("UPDATE email_tokens SET consumed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND consumed_at IS NULL").bind(record.id)
-  ]);
+  const consumed = await env.DB.prepare(
+    "UPDATE email_tokens SET consumed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND consumed_at IS NULL AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+  ).bind(record.id).run();
+  if (!consumed.meta.changes) return Response.redirect(new URL("/?email_verified=expired", url.origin), 303);
+  await env.DB.prepare(
+    "UPDATE readers SET email_verified_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND email_normalized = ?"
+  ).bind(record.reader_id, record.email_normalized).run();
   return Response.redirect(new URL("/?email_verified=success", url.origin), 303);
 }
 async function resendVerification(request, env, reader, url) {
