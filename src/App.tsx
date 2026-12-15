@@ -426,7 +426,6 @@ export default function App() {
   if (bootState === "failed") {
     return (
       <div className="title-screen">
-        <UpdatePrompt />
         <div className="title-inner">
           <p className="kicker">{BOOK_TITLE}</p>
           <h1 className="title-display">The story did not load</h1>
@@ -458,6 +457,7 @@ export default function App() {
   if (!started) {
     return (
       <div className="title-screen">
+        <UpdatePrompt />
         <div className="title-inner">
           <p className="kicker">A choose-your-own-adventure novel</p>
           <h1 className="title-display">{BOOK_TITLE}</h1>
