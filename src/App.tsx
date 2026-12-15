@@ -337,6 +337,9 @@ export default function App() {
   const registerAccount = async (email: string, password: string) => {
     const result = await api.register(email, password);
     await finishAccountAuth(result);
+    setNotice(result.verificationSent
+      ? "Your account has been created. Check your email (including spam) and open the verification link to confirm your address."
+      : "Your account has been created, but the verification email could not be sent. Open Reader account and use Resend verification link.");
     return result.verificationSent;
   };
   const loginAccount = async (email: string, password: string) => {
