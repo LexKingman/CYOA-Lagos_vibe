@@ -458,6 +458,14 @@ export default function App() {
     return (
       <div className="title-screen">
         <UpdatePrompt />
+        {notice && (
+          <div className="notice" role="status">
+            <span>{notice}</span>
+            <button type="button" className="notice-close" onClick={() => setNotice(null)} aria-label="Dismiss">
+              ×
+            </button>
+          </div>
+        )}
         <div className="title-inner">
           <p className="kicker">A choose-your-own-adventure novel</p>
           <h1 className="title-display">{BOOK_TITLE}</h1>
