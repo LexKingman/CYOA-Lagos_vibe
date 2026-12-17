@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderInlineText } from "../lib/inlineText";
+import { api } from "../lib/api";
 
 interface Achievement {
   id: string;
@@ -124,6 +125,7 @@ export function AchievementPopup({ nodeId, enabled }: { nodeId: string; enabled:
     const unlocked = new Set(readUnlocked());
     newlyUnlocked.forEach((item) => unlocked.add(item.id));
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked])); } catch { /* storage may be unavailable */ }
+    for (const item of newlyUnlocked) void api.unlockAchievement(item.id, nodeId).catch(() => undefined);
     setQueue((existing) => [...existing, ...newlyUnlocked]);
   }, [definitions, enabled, nodeId]);
 
