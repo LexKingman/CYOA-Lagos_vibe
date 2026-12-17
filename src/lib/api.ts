@@ -77,6 +77,8 @@ export const api = {
     call<Entitlements>("/api/checkout/stub-complete", { method: "POST", body: JSON.stringify({ reference }) }),
   restore: (code: string) => call<Entitlements>("/api/restore", { method: "POST", body: JSON.stringify({ code }) }),
   issueRestoreCode: () => call<{ code: string }>("/api/restore-code", { method: "POST" }),
+  achievementStats: async () => { await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements"); },
+  unlockAchievement: async (achievementId: string, nodeId: string) => { await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements/unlock", { method: "POST", body: JSON.stringify({ achievementId, nodeId }) }); },
   hint: (nodeId: string) => call<{ hint: string }>(`/api/hint?node=${encodeURIComponent(nodeId)}`),
   spendRewind: () => call<Entitlements>("/api/rewinds/spend", { method: "POST" })
 };
