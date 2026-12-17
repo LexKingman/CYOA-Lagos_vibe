@@ -441,6 +441,28 @@ async function login(request, env, reader) {
   ]);
   return json({ account: await accountInfo(target.id, env), ...(await entitlements({ readerId: target.id, deviceId: reader.deviceId }, env)) });
 }
+async function achievementStats(reader, env) {
+  const rows = await env.DB.prepare(
+    "SELECT achievement_id AS id, unlocked_at AS unlockedAt FROM achievement_unlocks WHERE reader_id = ? ORDER BY unlocked_at"
+  ).bind(reader.readerId).all();
+  const unlocked = rows.results ?? [];
+  const total = await env.DB.prepare("SELECT COUNT(*) AS total FROM achievements").first();
+  return { unlocked, count: unlocked.length, total: Number(total?.total ?? 0) };
+}
+async function unlockAchievement(request, env, reader) {
+  const body = await request.json().catch(() => ({}));
+  const achievementId = typeof body.achievementId === "string" ? body.achievementId : "";
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
+  if (!/^[a-z0-9-]{1,80}$/.test(achievementId) || !/^page-\\d{1,4}$/.test(nodeId)) {
+    return json({ error: "A valid achievement and story page are required." }, 400);
+  }
+  const definition = await env.DB.prepare("SELECT id FROM achievements WHERE id = ? AND node_id = ?").bind(achievementId, nodeId).first();
+  if (!definition) return json({ error: "That achievement is not assigned to this page." }, 400);
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO achievement_unlocks (id, reader_id, achievement_id) VALUES (?, ?, ?)"
+  ).bind(crypto.randomUUID(), reader.readerId, achievementId).run();
+  return json(await achievementStats(reader, env));
+}
 async function handleApi(request, env, url) {
   if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
   if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
@@ -465,6 +487,8 @@ async function handleApi(request, env, url) {
     ]);
     return json({ ok: true });
   }
+  if (url.pathname === "/api/achievements" && request.method === "GET") return json(await achievementStats(reader, env));
+  if (url.pathname === "/api/achievements/unlock" && request.method === "POST") return unlockAchievement(request, env, reader);
   if (url.pathname === "/api/account" && request.method === "GET") {
     return json({ account: await accountInfo(reader.readerId, env), ...(await entitlements(reader, env)) });
   }
