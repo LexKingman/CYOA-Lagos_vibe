@@ -432,6 +432,11 @@ async function login(request, env, reader) {
     return json({ error: "This account already has three active devices. Sign out or revoke a device before adding another.", code: "DEVICE_LIMIT", ...(await accountInfo(target.id, env)) }, 409);
   }
   await env.DB.batch([
+    // Move this browser's guest achievement history into the signed-in reader identity.
+    env.DB.prepare(
+      "INSERT OR IGNORE INTO achievement_unlocks (id, reader_id, achievement_id, unlocked_at) SELECT lower(hex(randomblob(16))), ?, achievement_id, unlocked_at FROM achievement_unlocks WHERE reader_id = ? AND vatar_player_id IS NULL"
+    ).bind(target.id, reader.readerId),
+    env.DB.prepare("DELETE FROM achievement_unlocks WHERE reader_id = ? AND vatar_player_id IS NULL").bind(reader.readerId),
     // Attach purchases made in this anonymous browser session to the account being signed into.
     env.DB.prepare("UPDATE checkouts SET reader_id = ? WHERE reader_id = ? AND email_snapshot IS NULL").bind(target.id, reader.readerId),
     env.DB.prepare("UPDATE purchase_events SET reader_id = ? WHERE reader_id = ?").bind(target.id, reader.readerId),
