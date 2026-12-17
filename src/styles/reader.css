@@ -1708,3 +1708,14 @@
   font: 600 1.15rem/1.5 var(--mono);
   letter-spacing: .08em;
 }
+
+
+/* Achievement markers appear only on pages with a recorded unlock. */
+.page-menu-list .chapter-btn--achievement {
+  border-color: color-mix(in srgb, #b88b4a 62%, var(--rule-strong));
+  background: color-mix(in srgb, #b88b4a 9%, var(--paper-raised));
+}
+.page-menu-list .chapter-btn--achievement .chapter-num,
+.page-menu-list .chapter-achievement { color: #b88b4a; }
+.page-menu-list .chapter-achievement { display: inline-flex; flex: 0 0 auto; align-items: center; }
+.page-menu-list .chapter-btn--achievement.chapter-btn--current { border-left-color: #b88b4a; }
