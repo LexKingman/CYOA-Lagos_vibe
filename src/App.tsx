@@ -487,7 +487,7 @@ export default function App() {
             <h3 className="front-matter-subtitle">How to Play</h3>
             <ol className="front-matter-list">
               <li><strong>The Links:</strong> Do not read this book front-to-back. At the end of each section, you will be given choices. Click the blue link to “jump” to your destiny.</li>
-              <li><strong>The Achievement Log:</strong> Keep a notepad nearby or scroll to the final page. When you see [ACHIEVEMENT UNLOCKED], mark it down. Can you find all 21?</li>
+              <li><strong>The Achievement Log:</strong> Unlock achievements as you play. Open the chapter menu to see your total and the pages where you have earned an achievement. Can you find all 21?</li>
               <li><strong>Dead Ends:</strong> Nigeria is beautiful but “no be beans.” One wrong move can lead to a “Dead Point.” If you die, you must start again from the beginning or your last safe “Checkpoint.”</li>
               <li><strong>The Language:</strong> You will encounter other languages asides English. If you don't understand, pay attention to the context—just like the protagonist has to.</li>
             </ol>
