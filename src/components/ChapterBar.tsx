@@ -26,16 +26,23 @@ export function ChapterBar({
   const [query, setQuery] = useState("");
   const [achievementIds, setAchievementIds] = useState<string[]>([]);
   const [achievementNodes, setAchievementNodes] = useState<Record<string, string>>({});
+  const [achievementTotal, setAchievementTotal] = useState(0);
 
   useEffect(() => {
     let live = true;
     const localIds = (() => { try { const value = JSON.parse(localStorage.getItem("lantern.achievements.v1") ?? "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []; } catch { return []; } })();
     setAchievementIds(localIds);
-    void fetch("/story/achievements.json").then((response) => response.ok ? response.json() : []).then((items: { id: string; node: string }[]) => {
-      if (live) setAchievementNodes(Object.fromEntries(items.map((item) => [item.id, item.node])));
-    }).catch(() => undefined);
-    void api.achievementStats().then((stats) => {
-      if (live) setAchievementIds([...new Set([...localIds, ...stats.unlocked.map((item) => item.id)])]);
+    void fetch("/story/achievements.json").then((response) => response.ok ? response.json() : []).then(async (items: { id: string; node: string }[]) => {
+      if (!live) return;
+      setAchievementNodes(Object.fromEntries(items.map((item) => [item.id, item.node])));
+      setAchievementTotal(items.length);
+      // Reconcile achievements earned offline when the reader next opens the menu online.
+      await Promise.all(localIds.map((id) => {
+        const item = items.find((candidate) => candidate.id === id);
+        return item ? api.unlockAchievement(item.id, item.node).catch(() => undefined) : Promise.resolve();
+      }));
+      const stats = await api.achievementStats().catch(() => null);
+      if (live && stats) setAchievementIds([...new Set([...localIds, ...stats.unlocked.map((item) => item.id)])]);
     }).catch(() => undefined);
     return () => { live = false; };
   }, []);
@@ -59,7 +66,7 @@ export function ChapterBar({
           aria-label="Search story pages"
         />
       </label>
-      <p className="page-menu-count">{filtered.length} of {nodes.length} pages · Achievements {achievementIds.length}/21</p>
+      <p className="page-menu-count">{filtered.length} of {nodes.length} pages · Achievements {achievementIds.length}/{achievementTotal || 21}</p>
       <nav className="chapter-bar page-menu-list" aria-label="Story pages">
         {filtered.map((node) => {
           const current = node.id === currentPage;
