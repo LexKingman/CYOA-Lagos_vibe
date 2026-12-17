@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { api } from "../lib/api";
 import type { StoryNode } from "../engine/types";
 
 function pageNumber(id: string): string {
@@ -23,6 +24,21 @@ export function ChapterBar({
   onLocked: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [achievementIds, setAchievementIds] = useState<string[]>([]);
+  const [achievementNodes, setAchievementNodes] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let live = true;
+    const localIds = (() => { try { const value = JSON.parse(localStorage.getItem("lantern.achievements.v1") ?? "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []; } catch { return []; } })();
+    setAchievementIds(localIds);
+    void fetch("/story/achievements.json").then((response) => response.ok ? response.json() : []).then((items: { id: string; node: string }[]) => {
+      if (live) setAchievementNodes(Object.fromEntries(items.map((item) => [item.id, item.node])));
+    }).catch(() => undefined);
+    void api.achievementStats().then((stats) => {
+      if (live) setAchievementIds([...new Set([...localIds, ...stats.unlocked.map((item) => item.id)])]);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return nodes;
@@ -43,15 +59,16 @@ export function ChapterBar({
           aria-label="Search story pages"
         />
       </label>
-      <p className="page-menu-count">{filtered.length} of {nodes.length} pages</p>
+      <p className="page-menu-count">{filtered.length} of {nodes.length} pages · Achievements {achievementIds.length}/21</p>
       <nav className="chapter-bar page-menu-list" aria-label="Story pages">
         {filtered.map((node) => {
           const current = node.id === currentPage;
+          const achievementUnlocked = achievementIds.some((id) => achievementNodes[id] === node.id);
           return (
             <button
               key={node.id}
               type="button"
-              className={current ? "chapter-btn chapter-btn--current" : "chapter-btn"}
+              className={`chapter-btn${current ? " chapter-btn--current" : ""}${achievementUnlocked ? " chapter-btn--achievement" : ""}`}
               aria-current={current ? "page" : undefined}
               onClick={() => {
                 if (current) return;
@@ -61,6 +78,7 @@ export function ChapterBar({
             >
               <span className="chapter-num">{pageNumber(node.id)}</span>
               <span className="chapter-name">{plainTitle(node.title)}</span>
+              {achievementUnlocked && <span className="chapter-achievement" aria-label="Achievement unlocked" title="Achievement unlocked"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 3h8v3a4 4 0 0 1-8 0V3Zm0 2H3v1a3 3 0 0 0 3 3m8-4h3v1a3 3 0 0 1-3 3m-4 1v4m-3 2h6m-5-2h4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>}
               {!privileges && !current && (
                 <svg className="chapter-lock" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">
                   <rect x="4.5" y="9" width="11" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
