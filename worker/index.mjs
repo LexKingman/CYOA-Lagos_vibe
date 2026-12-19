@@ -570,7 +570,13 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) {
+      const response = await env.ASSETS.fetch(request);
+      const headers = new Headers(response.headers);
+      headers.set("Content-Security-Policy", "frame-ancestors https://vatarverse.com https://www.vatarverse.com https://lagoslife.app https://www.lagoslife.app https://naijalife.app https://www.naijalife.app https://lagoslife.eliysites.com");
+      headers.delete("X-Frame-Options");
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
     try { return await handleApi(request, env, url); }
     catch (error) { console.error("API request failed", { name: error instanceof Error ? error.name : typeof error, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined }); return json({ error: "The service could not complete this request." }, 500); }
   }
