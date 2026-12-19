@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoryNode, Choice, AudioCue } from "../engine/types";
 import { CueParagraph } from "./Media";
 import { renderInlineText } from "../lib/inlineText";
@@ -47,10 +47,23 @@ interface ChoiceListProps {
   choices: Choice[];
   onChoose: (target: string) => void;
   busy: boolean;
+  vatarDesign?: boolean;
 }
 
-export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
+export function ChoiceList({ choices, onChoose, busy, vatarDesign = false }: ChoiceListProps) {
   const ref = useRef<HTMLUListElement>(null);
+  const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
+  const transitionTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+  }, []);
+
+  const selectChoice = (target: string) => {
+    if (busy || selectedTarget !== null) return;
+    setSelectedTarget(target);
+    transitionTimer.current = window.setTimeout(() => onChoose(target), vatarDesign ? 300 : 0);
+  };
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -60,21 +73,21 @@ export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
       const n = Number(e.key);
       if (!Number.isInteger(n) || n < 1 || n > choices.length) return;
       e.preventDefault();
-      onChoose(choices[n - 1].target);
+      selectChoice(choices[n - 1].target);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choices, onChoose]);
+  }, [choices, onChoose, selectedTarget, busy]);
 
   return (
-    <ul className="choices" ref={ref} aria-label="Choices">
+    <ul className={vatarDesign ? "choices choices--vatar" : "choices"} ref={ref} aria-label="Choices">
       {choices.map((c, i) => (
         <li key={c.id ?? `${c.target}-${i}`}>
           <button
             type="button"
-            className="choice-card"
-            onClick={() => onChoose(c.target)}
-            disabled={busy}
+            className={`choice-card${selectedTarget === c.target ? " choice-card--selected" : ""}`}
+            onClick={() => selectChoice(c.target)}
+            disabled={busy || selectedTarget !== null}
           >
             <span className="choice-key" aria-hidden="true">
               {i + 1}
@@ -90,12 +103,13 @@ export function ChoiceList({ choices, onChoose, busy }: ChoiceListProps) {
   );
 }
 
-export function SceneHeading({ node, actTitle }: { node: StoryNode; actTitle: string }) {
+export function SceneHeading({ node, actTitle, vatarDesign = false }: { node: StoryNode; actTitle: string; vatarDesign?: boolean }) {
   return (
-    <header className="scene-head">
+    <header className={vatarDesign ? "scene-head scene-head--vatar" : "scene-head"}>
       <p className="kicker">
         {node.presentation === "fourth-wall" ? "Fourth-wall interlude" : actTitle}
       </p>
+      {vatarDesign && <span className="scene-page-marker">FIELD NOTE · {node.id.replace(/^page-/i, "PAGE ")}</span>}
       <h1 className="scene-title" tabIndex={-1} data-scene-title>
         {renderInlineText(node.title)}
       </h1>
