@@ -76,12 +76,11 @@ export async function handleVatarApi(request, env, url) {
     let event;
     try { event = JSON.parse(new TextDecoder().decode(raw)); } catch { return json({ error: "Invalid JSON." }, 400); }
     if (event?.type !== "purchase.paid" || typeof event.id !== "string" || typeof event.data?.purchaseId !== "string" || typeof event.data?.playerId !== "string") return json({ received: true, ignored: true });
-    const prior = await env.DB.prepare("SELECT id FROM vatar_webhook_events WHERE event_id=?").bind(event.id).first();
-    if (prior) return json({ received: true, duplicate: true });
-    await env.DB.prepare("INSERT OR IGNORE INTO vatar_webhook_events (event_id, event_type, mode) VALUES (?, ?, ?)")
-      .bind(event.id, event.type, event.mode || "unknown").run();
+    await recordPlayer(env.DB, { playerId: event.data.playerId, name: "" });
     const result = await claimPurchase(event.data.purchaseId, event.data.playerId, env);
     if (!result.ok) return result;
+    await env.DB.prepare("INSERT OR IGNORE INTO vatar_webhook_events (event_id, event_type, mode) VALUES (?, ?, ?)")
+      .bind(event.id, event.type, event.mode || "unknown").run();
     return json({ received: true });
   }
   if (path === "/api/vatar/claim" && request.method === "POST") {
