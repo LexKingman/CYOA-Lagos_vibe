@@ -96,6 +96,14 @@ export const api = {
     }
     await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements/unlock", { method: "POST", body: JSON.stringify({ achievementId, nodeId }) });
   },
-  hint: (nodeId: string) => call<{ hint: string }>(`/api/hint?node=${encodeURIComponent(nodeId)}`),
+  hint: async (nodeId: string) => {
+    if (isVatarBuild) {
+      const session = await vatarSession();
+      const response = await fetch("/api/vatar/hint", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session, nodeId }) });
+      if (!response.ok) throw Object.assign(new Error("Hint unavailable."), { status: response.status });
+      return response.json() as Promise<{ hint: string }>;
+    }
+    return call<{ hint: string }>(`/api/hint?node=${encodeURIComponent(nodeId)}`);
+  },
   spendRewind: () => call<Entitlements>("/api/rewinds/spend", { method: "POST" })
 };
