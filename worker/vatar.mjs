@@ -98,10 +98,12 @@ export async function handleVatarApi(request, env, url) {
     await recordPlayer(env.DB, auth.player);
     const achievementId = typeof auth.body.achievementId === "string" ? auth.body.achievementId : "";
     const nodeId = typeof auth.body.nodeId === "string" ? auth.body.nodeId : "";
-    const definition = await env.DB.prepare("SELECT id FROM achievements WHERE id=? AND node_id=?").bind(achievementId, nodeId).first();
-    if (!definition) return json({ error: "Achievement does not match this story page." }, 400);
-    await env.DB.prepare("INSERT OR IGNORE INTO achievement_unlocks (id, vatar_player_id, achievement_id) VALUES (?, ?, ?)")
-      .bind(crypto.randomUUID(), auth.player.playerId, achievementId).run();
+    if (achievementId || nodeId) {
+      const definition = await env.DB.prepare("SELECT id FROM achievements WHERE id=? AND node_id=?").bind(achievementId, nodeId).first();
+      if (!definition) return json({ error: "Achievement does not match this story page." }, 400);
+      await env.DB.prepare("INSERT OR IGNORE INTO achievement_unlocks (id, vatar_player_id, achievement_id) VALUES (?, ?, ?)")
+        .bind(crypto.randomUUID(), auth.player.playerId, achievementId).run();
+    }
     const rows = await env.DB.prepare("SELECT achievement_id AS id, unlocked_at AS unlockedAt FROM achievement_unlocks WHERE vatar_player_id=? ORDER BY unlocked_at")
       .bind(auth.player.playerId).all();
     const total = await env.DB.prepare("SELECT COUNT(*) AS total FROM achievements").first();
