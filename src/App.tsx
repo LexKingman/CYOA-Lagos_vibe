@@ -21,6 +21,8 @@ import { UpdatePrompt, IosHint } from "./components/Pwa";
 import { PageImage, PageVideo } from "./components/Media";
 import { audio, installAudioUnlock } from "./lib/audio";
 import { AchievementPopup } from "./components/AchievementPopup";
+import { claimVatarPurchase, initVatar, isVatarBuild, vatarEntitlements } from "./lib/vatar";
+const VATAR_PRODUCT_ID = import.meta.env.VITE_VATAR_FULL_ACCESS_PRODUCT_ID || "full_privileges";
 
 type SheetKind = "store" | "settings" | "menu" | "account" | null;
 
@@ -61,6 +63,8 @@ export default function App() {
   const [hintLoading, setHintLoading] = useState(false);
   const [muted, setMuted] = useState(audio.isMuted());
   const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
+  const [vatarPlayer, setVatarPlayer] = useState<{ name: string; avatar: string | null } | null>(null);
+  const [vatarShopOpen, setVatarShopOpen] = useState(false);
 
   const lastRevision = useRef(game.revision);
   const saved = useRef<SaveRecord | null>(loadSave());
@@ -121,6 +125,39 @@ export default function App() {
   }, [currentAct]);
 
   useEffect(() => {
+    if (!isVatarBuild) return;
+    let live = true;
+    let offPurchase: (() => void) | undefined;
+    let offPause: (() => void) | undefined;
+    let offResume: (() => void) | undefined;
+    let offTheme: (() => void) | undefined;
+    void initVatar().then(async ({ player, theme }) => {
+      if (!live || !window.Vatar) return;
+      setVatarPlayer({ name: player.name, avatar: player.avatar });
+      document.documentElement.setAttribute("data-theme", theme);
+      const access = await vatarEntitlements();
+      if (live) setEnt({ privileges: access.privileges, lifetimeCents: 0, restoreCodes: [] });
+      const sdk = window.Vatar;
+      const claim = async (purchase: { purchaseId: string }) => {
+        const result = await claimVatarPurchase(purchase.purchaseId);
+        if (live && result.privileges) {
+          const latest = await vatarEntitlements();
+          setEnt({ privileges: latest.privileges, lifetimeCents: 0, restoreCodes: [] });
+          setNotice("Your Vatar purchase has been verified and delivered.");
+        }
+      };
+      offPurchase = sdk.onPurchase((purchase) => { void claim(purchase).catch(() => setNotice("Your purchase is awaiting server verification. Please reopen the game shortly.")); });
+      offPause = sdk.onPause(() => audio.stopAll());
+      offResume = sdk.onResume(() => undefined);
+      offTheme = sdk.onTheme((next) => document.documentElement.setAttribute("data-theme", next));
+      const pending = await sdk.purchases();
+      for (const purchase of pending) await claim(purchase).catch(() => undefined);
+    }).catch(() => { if (live) setNotice("Open this game from the Vatar Games player to establish your player session."); });
+    return () => { live = false; offPurchase?.(); offPause?.(); offResume?.(); offTheme?.(); };
+  }, []);
+
+  useEffect(() => {
+    if (isVatarBuild) return;
     let live = true;
     const query = new URLSearchParams(window.location.search);
     const paymentReturned = query.get("payment") === "success";
@@ -363,6 +400,24 @@ export default function App() {
     setEnt(next);
   };
 
+  const buyVatar = async () => {
+    if (!window.Vatar || busySku) return;
+    setBusySku(VATAR_PRODUCT_ID);
+    setStoreError(null);
+    try {
+      const purchase = await window.Vatar.purchase(VATAR_PRODUCT_ID);
+      const result = await claimVatarPurchase(purchase.purchaseId);
+      if (result.privileges) {
+        const latest = await vatarEntitlements();
+        setEnt({ privileges: latest.privileges, lifetimeCents: 0, restoreCodes: [] });
+        setVatarShopOpen(false);
+        setNotice("Your Vatar purchase has been verified and delivered.");
+      }
+    } catch (error) {
+      setStoreError(error instanceof Error ? error.message : "The Vatar purchase could not be completed.");
+    } finally { setBusySku(null); }
+  };
+
   const buy = async (skuId: string, email: string, consent: boolean, amount?: string) => {
     setBusySku(skuId);
     setStoreError(null);
@@ -494,10 +549,11 @@ export default function App() {
             <p className="front-matter-welcome">Are you ready to land?</p>
           </section>
           <div className="title-actions">
-            <button type="button" className="btn btn--wide" onClick={() => setSheet("account")}>Reader account</button>
+            {!isVatarBuild && <button type="button" className="btn btn--wide" onClick={() => setSheet("account")}>Reader account</button>}
             <button type="button" className="btn btn--primary btn--wide" onClick={startNew}>
               Begin Mission
             </button>
+            {isVatarBuild && <button type="button" className="btn btn--wide" onClick={() => setVatarShopOpen(true)}>Unlock full privileges</button>}
             {saved.current && (
               <button type="button" className="btn btn--wide" onClick={continueSaved}>
                 Continue · {saved.current.nodeTitle}
@@ -509,10 +565,10 @@ export default function App() {
             is free until a dead end.
           </p>
         </div>
-        {sheet === "account" && (
+        {!isVatarBuild && sheet === "account" && (
           <AccountSheet account={account} onRegister={registerAccount} onLogin={loginAccount} onLogout={logoutAccount} onRevoke={async (id) => { const updated = await api.revokeDevice(id); setAccount(updated); }} onResendVerification={resendVerification} onClose={() => setSheet(null)} />
         )}
-        {sheet === "store" && (
+        {!isVatarBuild && sheet === "store" && (
           <StoreSheet
             catalog={catalog}
             entitlements={ent}
@@ -527,7 +583,7 @@ export default function App() {
             error={storeError}
           />
         )}
-        <IosHint />
+        {!isVatarBuild && <IosHint />}
       </div>
     );
   }
@@ -557,6 +613,7 @@ export default function App() {
         </button>
         <span className="wordmark">{BOOK_TITLE}</span>
         <button type="button" className="icon-btn menu-trigger" onClick={() => setSheet("menu")} aria-label="Open menu">Menu</button>
+        {isVatarBuild && vatarPlayer && <span className="wordmark">{vatarPlayer.name}</span> }
         {node && !terminal && (
           <HintBulb
             privileges={privileges}
@@ -565,7 +622,7 @@ export default function App() {
             loading={hintLoading}
             onReveal={toggleHint}
             onClose={() => setHint(null)}
-            onLocked={() => setSheet("store")}
+            onLocked={() => isVatarBuild ? setVatarShopOpen(true) : setSheet("store")}
           />
         )}
         <button
@@ -591,12 +648,12 @@ export default function App() {
             </svg>
           )}
         </button>
-        <button type="button" className="icon-btn account-trigger" onClick={() => setSheet("account")} aria-label="Reader account" title="Reader account">
+        {!isVatarBuild && <button type="button" className="icon-btn account-trigger" onClick={() => setSheet("account")} aria-label="Reader account" title="Reader account">
           <span aria-hidden="true">👤</span>
-        </button>
-        <button type="button" className="icon-btn" onClick={() => setSheet("store")}>
+        </button>}
+        {!isVatarBuild && <button type="button" className="icon-btn" onClick={() => setSheet("store")}>
           Support
-        </button>
+        </button>}
         <button
           type="button"
           className="icon-btn"
@@ -638,7 +695,7 @@ export default function App() {
             onTerminalLink={followTerminalLink}
             onOpenStore={() => {
               setStoreError("A dead end ends the run. Full privileges let you rewind out of one.");
-              setSheet("store");
+              if (isVatarBuild) setVatarShopOpen(true); else setSheet("store");
             }}
             rewindBusy={rewindBusy}
           />
@@ -698,7 +755,7 @@ export default function App() {
         />
       )}
       {sheet === "menu" && (
-        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); }} onInstructions={() => { setSheet(null); setStarted(false); }} onClose={() => setSheet(null)} />
+        <MenuSheet nodes={allStoryNodes()} currentPage={game.nodeId} privileges={privileges} onJump={(nodeId) => { jumpToPage(nodeId); setSheet(null); }} onLocked={() => { if (isVatarBuild) setVatarShopOpen(true); else { setStoreError("Unlock full privileges to jump between story pages."); setSheet("store"); } }} onInstructions={() => { setSheet(null); setStarted(false); }} onClose={() => setSheet(null)} />
       )}
       {sheet === "account" && (
         <AccountSheet
@@ -721,7 +778,7 @@ export default function App() {
           onClose={() => setSheet(null)}
         />
       )}
-      <IosHint />
+      {!isVatarBuild && <IosHint />}
     </div>
   );
 }
