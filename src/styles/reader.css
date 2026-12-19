@@ -1719,3 +1719,160 @@
 .page-menu-list .chapter-achievement { color: #b88b4a; }
 .page-menu-list .chapter-achievement { display: inline-flex; flex: 0 0 auto; align-items: center; }
 .page-menu-list .chapter-btn--achievement.chapter-btn--current { border-left-color: #b88b4a; }
+
+
+/* ---------- Vatar cinematic reader treatment ---------- */
+.scene--vatar-reader {
+  --reader-gold: #c9a568;
+  position: relative;
+  padding: clamp(20px, 4.5vw, 40px);
+  border: 1px solid color-mix(in srgb, var(--reader-gold) 34%, var(--rule));
+  border-top: 3px solid var(--reader-gold);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(100% 42% at 50% 0%, color-mix(in srgb, var(--reader-gold) 9%, transparent), transparent 78%),
+    var(--paper-raised);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .16);
+}
+.scene--vatar-reader .scene-head--vatar {
+  position: relative;
+  margin-bottom: clamp(22px, 4vw, 34px);
+  padding: 0 0 20px;
+  border-bottom: 1px solid color-mix(in srgb, var(--reader-gold) 36%, var(--rule));
+}
+.scene--vatar-reader .scene-head--vatar .kicker {
+  margin-bottom: 10px;
+  color: var(--reader-gold);
+  font-size: .68rem;
+  letter-spacing: .18em;
+}
+.scene--vatar-reader .scene-page-marker {
+  display: inline-flex;
+  margin: 0 0 12px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--reader-gold) 48%, var(--rule));
+  border-radius: 2px;
+  color: var(--reader-gold);
+  font: 600 .62rem/1.4 var(--mono);
+  letter-spacing: .13em;
+}
+.scene--vatar-reader .scene-title {
+  max-width: 22ch;
+  font-size: clamp(1.9rem, 5.8vw, 2.8rem);
+  line-height: 1.06;
+  letter-spacing: -.03em;
+}
+.scene--vatar-reader .prose--vatar {
+  max-width: none;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+}
+.scene--vatar-reader .prose--vatar .para {
+  font-size: clamp(1.03rem, 2.3vw, 1.12rem);
+  line-height: 1.86;
+}
+.scene--vatar-reader .prose--vatar .para + .para {
+  margin-top: 1.15em;
+  text-indent: 1.1em;
+}
+.scene--vatar-reader .choice-block,
+.scene--vatar-reader .continue-block {
+  margin-top: clamp(26px, 5vw, 42px);
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, var(--reader-gold) 38%, var(--rule));
+}
+.scene--vatar-reader .choice-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--reader-gold);
+  font-size: .7rem;
+  letter-spacing: .15em;
+}
+.scene--vatar-reader .quiet {
+  font-size: .75rem;
+  color: var(--ink-faint);
+}
+.choices--vatar {
+  gap: 11px;
+}
+.choices--vatar .choice-card {
+  min-height: 72px;
+  padding: 15px 17px;
+  border: 1px solid color-mix(in srgb, var(--reader-gold) 24%, var(--rule));
+  border-left: 3px solid color-mix(in srgb, var(--reader-gold) 60%, var(--rule-strong));
+  border-radius: var(--radius-md);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--reader-gold) 5%, var(--paper-raised)), var(--paper-raised) 52%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.choices--vatar .choice-card:hover,
+.choices--vatar .choice-card:focus-visible {
+  border-color: var(--reader-gold);
+  border-left-color: var(--reader-gold);
+  background: color-mix(in srgb, var(--reader-gold) 11%, var(--paper-raised));
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .13);
+  transform: translateY(-1px);
+}
+.choices--vatar .choice-key {
+  width: 30px;
+  height: 30px;
+  border-color: color-mix(in srgb, var(--reader-gold) 55%, var(--rule-strong));
+  color: var(--reader-gold);
+  background: var(--paper);
+}
+.choices--vatar .choice-label {
+  font-size: clamp(.98rem, 2.2vw, 1.08rem);
+  line-height: 1.42;
+}
+.choices--vatar .choice-arrow {
+  opacity: .65;
+  transform: none;
+  color: var(--reader-gold);
+}
+.choices--vatar .choice-card--selected {
+  border-color: var(--reader-gold);
+  border-left-color: var(--reader-gold);
+  background: color-mix(in srgb, var(--reader-gold) 19%, var(--paper-raised));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--reader-gold) 22%, transparent), 0 8px 24px rgba(0, 0, 0, .16);
+  transform: translateX(3px);
+}
+.choices--vatar .choice-card--selected .choice-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+.choices--vatar .choice-card:disabled:not(.choice-card--selected) {
+  opacity: .48;
+}
+.scene--vatar-reader .continue-button {
+  width: 100%;
+  max-width: none;
+  min-height: 64px;
+  border-color: color-mix(in srgb, var(--reader-gold) 40%, var(--rule-strong));
+  border-left-color: var(--reader-gold);
+}
+@media (max-width: 520px) {
+  .scene--vatar-reader {
+    margin: 0 calc(-1 * var(--space-1));
+    padding: 20px 15px;
+  }
+  .scene--vatar-reader .prose--vatar {
+    padding: 15px;
+  }
+  .choices--vatar .choice-key {
+    display: grid;
+  }
+  .choices--vatar .choice-card {
+    gap: 12px;
+    min-height: 68px;
+    padding: 13px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choices--vatar .choice-card {
+    transition: none;
+  }
+}
