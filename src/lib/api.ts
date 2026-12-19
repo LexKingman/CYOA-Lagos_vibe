@@ -1,3 +1,4 @@
+import { isVatarBuild, vatarSession } from "./vatar";
 export interface Sku {
   id: string;
   kind: "patron" | "tip";
@@ -77,8 +78,24 @@ export const api = {
     call<Entitlements>("/api/checkout/stub-complete", { method: "POST", body: JSON.stringify({ reference }) }),
   restore: (code: string) => call<Entitlements>("/api/restore", { method: "POST", body: JSON.stringify({ code }) }),
   issueRestoreCode: () => call<{ code: string }>("/api/restore-code", { method: "POST" }),
-  achievementStats: async () => { await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements"); },
-  unlockAchievement: async (achievementId: string, nodeId: string) => { await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements/unlock", { method: "POST", body: JSON.stringify({ achievementId, nodeId }) }); },
+  achievementStats: async () => {
+    if (isVatarBuild) {
+      const session = await vatarSession();
+      const response = await fetch("/api/vatar/achievements", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session }) });
+      if (!response.ok) throw new Error("Vatar achievements are unavailable.");
+      return response.json() as Promise<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>;
+    }
+    await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements");
+  },
+  unlockAchievement: async (achievementId: string, nodeId: string) => {
+    if (isVatarBuild) {
+      const session = await vatarSession();
+      const response = await fetch("/api/vatar/achievements", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session, achievementId, nodeId }) });
+      if (!response.ok) throw new Error("Achievement could not be saved.");
+      return response.json() as Promise<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>;
+    }
+    await ensureSession(); return call<{ unlocked: { id: string; unlockedAt: string }[]; count: number; total: number }>("/api/achievements/unlock", { method: "POST", body: JSON.stringify({ achievementId, nodeId }) });
+  },
   hint: (nodeId: string) => call<{ hint: string }>(`/api/hint?node=${encodeURIComponent(nodeId)}`),
   spendRewind: () => call<Entitlements>("/api/rewinds/spend", { method: "POST" })
 };
