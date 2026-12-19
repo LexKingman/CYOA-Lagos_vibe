@@ -248,10 +248,9 @@ export default function App() {
     return () => { live = false; };
   }, [sheet, account?.email]);
 
-  /* Autosave: one save. A dead end is a dead end, so it is not overwritten there. */
+  /* Autosave every reached node, including game-over screens, so Resume restores the exact state. */
   useEffect(() => {
     if (!started || !node) return;
-    if (node.kind === "gameover" && !privileges) return;
     const rec = recordFor(game);
     saveGame(rec);
     saved.current = rec;
