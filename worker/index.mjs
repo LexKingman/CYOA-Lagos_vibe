@@ -1,3 +1,4 @@
+import { handleVatarApi } from "./vatar.mjs";
 import { publicCatalog, CURRENCY, POLICY_VERSION, findSku } from "../server/lib/catalog.mjs";
 
 const SESSION_DAYS = 30;
@@ -469,6 +470,10 @@ async function unlockAchievement(request, env, reader) {
   return json(await achievementStats(reader, env));
 }
 async function handleApi(request, env, url) {
+  if (url.pathname.startsWith("/api/vatar/")) {
+    const vatarResponse = await handleVatarApi(request, env, url);
+    if (vatarResponse) return vatarResponse;
+  }
   if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
   if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
   if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
