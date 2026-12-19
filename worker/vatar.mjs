@@ -127,9 +127,17 @@ export async function handleVatarApi(request, env, url) {
     const auth = await authenticatedPlayer(request, env);
     if (!auth) return json({ error: "A valid Vatar session is required." }, 401);
     await recordPlayer(env.DB, auth.player);
-    const row = await env.DB.prepare("SELECT 1 AS active FROM vatar_entitlements WHERE player_id=? AND entitlement='full_privileges' LIMIT 1")
-      .bind(auth.player.playerId).first();
-    return json({ privileges: Boolean(row), playerId: auth.player.playerId, name: auth.player.name || "" });
+    const owned = await env.DB.prepare("SELECT e.purchase_id AS purchaseId FROM vatar_entitlements e WHERE e.player_id=? AND e.entitlement='full_privileges'")
+      .bind(auth.player.playerId).all();
+    let active = false;
+    for (const item of owned.results || []) {
+      const checked = await api(`/purchases/${encodeURIComponent(item.purchaseId)}`, env.VATAR_SECRET);
+      if (checked.ok && checked.data.status !== "refunded" && checked.data.mode === (env.VATAR_MODE || "test")) active = true;
+      else if (checked.ok && checked.data.status === "refunded") {
+        await env.DB.prepare("DELETE FROM vatar_entitlements WHERE player_id=? AND purchase_id=?").bind(auth.player.playerId, item.purchaseId).run();
+      }
+    }
+    return json({ privileges: active, playerId: auth.player.playerId, name: auth.player.name || "" });
   }
   return null;
 }
