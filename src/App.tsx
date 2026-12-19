@@ -6,6 +6,8 @@ import {
   clearSave,
   loadPrefs,
   loadSave,
+  loadVatarTheme,
+  saveVatarTheme,
   saveGame,
   savePrefs,
   type Prefs,
@@ -65,6 +67,7 @@ export default function App() {
   const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
   const [vatarPlayer, setVatarPlayer] = useState<{ name: string; avatar: string | null } | null>(null);
   const [vatarTheme, setVatarTheme] = useState<"dark" | "light">("dark");
+  const [vatarThemeOverride, setVatarThemeOverride] = useState<Prefs["theme"] | null>(() => loadVatarTheme());
   const [vatarShopOpen, setVatarShopOpen] = useState(false);
 
   const lastRevision = useRef(game.revision);
@@ -109,17 +112,18 @@ export default function App() {
   /* Theme: readers without privileges use the dark default; full privileges unlock theme selection. */
   useEffect(() => {
     const root = document.documentElement;
-    const effective = isVatarBuild ? vatarTheme : privileges ? prefs.theme : "dark";
+    const effective = isVatarBuild ? (vatarThemeOverride ?? vatarTheme) : privileges ? prefs.theme : "dark";
     if (effective === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", effective);
     root.dataset.motion = prefs.reduceMotion ? "reduced" : "full";
     savePrefs(prefs);
+    if (isVatarBuild) saveVatarTheme(vatarThemeOverride);
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark =
       effective === "dark" || effective === "cia" ||
       (effective === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (meta) meta.setAttribute("content", dark ? "#14120f" : "#f4efe4");
-  }, [prefs, privileges, vatarTheme]);
+  }, [prefs, privileges, vatarTheme, vatarThemeOverride]);
 
   useEffect(() => {
     document.documentElement.dataset.act = currentAct ?? "act-1";
@@ -775,10 +779,13 @@ export default function App() {
       )}
       {sheet === "settings" && (
         <SettingsSheet
-          theme={prefs.theme}
+          theme={isVatarBuild ? (vatarThemeOverride ?? vatarTheme) : prefs.theme}
           reduceMotion={prefs.reduceMotion}
           privileges={privileges}
-          onTheme={(t) => setPrefs((p) => ({ ...p, theme: t }))}
+          onTheme={(t) => {
+            if (isVatarBuild) setVatarThemeOverride(t);
+            else setPrefs((p) => ({ ...p, theme: t }));
+          }}
           onReduceMotion={(v) => setPrefs((p) => ({ ...p, reduceMotion: v }))}
           onClose={() => setSheet(null)}
         />
