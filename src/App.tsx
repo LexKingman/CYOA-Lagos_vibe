@@ -316,8 +316,10 @@ export default function App() {
     }
     setRewindBusy(true);
     try {
-      const e = await api.spendRewind();
-      setEnt(e);
+      if (!isVatarBuild) {
+        const e = await api.spendRewind();
+        setEnt(e);
+      }
       dispatch({ type: "BACK" });
     } catch {
       setStoreError("That rewind could not be confirmed. Check your connection.");
