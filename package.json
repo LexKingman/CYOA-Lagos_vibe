@@ -11,7 +11,8 @@
     "lint:story": "node scripts/lint-story.mjs",
     "icons": "node scripts/make-icons.mjs",
     "import:story": "node scripts/import-manuscript.mjs",
-    "check:media": "node scripts/check-media.mjs"
+    "check:media": "node scripts/check-media.mjs",
+    "build:vatar": "npm run lint:story && node scripts/build-story.mjs && node scripts/check-media.mjs && tsc --noEmit && VITE_VATAR_MODE=true VITE_VATAR_FULL_ACCESS_PRODUCT_ID=full_privileges vite build"
   },
   "dependencies": {
     "@fontsource/source-serif-4": "^5.2.5",
