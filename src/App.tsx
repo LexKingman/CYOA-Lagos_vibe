@@ -583,6 +583,7 @@ export default function App() {
             error={storeError}
           />
         )}
+        {isVatarBuild && vatarShopOpen && <div className="sheet-scrim" role="presentation" onClick={() => setVatarShopOpen(false)}><section className="sheet" role="dialog" aria-modal="true" aria-labelledby="vatar-shop-title" onClick={(event) => event.stopPropagation()}><div className="sheet-head"><h2 id="vatar-shop-title">Full privileges</h2><button type="button" className="icon-btn" onClick={() => setVatarShopOpen(false)} aria-label="Close">×</button></div><div className="sheet-body"><p>Unlock additional story tools through Vatar checkout.</p>{storeError && <p className="form-error" role="alert">{storeError}</p>}<button type="button" className="btn btn--primary btn--wide" disabled={busySku !== null || privileges} onClick={() => void buyVatar()}>{privileges ? "Already unlocked" : busySku ? "Opening Vatar checkout…" : "Purchase through Vatar"}</button><p className="fineprint">Payment is handled by Vatar. Access is granted only after server-side verification.</p></div></section></div>}
         {!isVatarBuild && <IosHint />}
       </div>
     );
@@ -778,6 +779,7 @@ export default function App() {
           onClose={() => setSheet(null)}
         />
       )}
+      {isVatarBuild && vatarShopOpen && <div className="sheet-scrim" role="presentation" onClick={() => setVatarShopOpen(false)}><section className="sheet" role="dialog" aria-modal="true" aria-labelledby="vatar-shop-title" onClick={(event) => event.stopPropagation()}><div className="sheet-head"><h2 id="vatar-shop-title">Full privileges</h2><button type="button" className="icon-btn" onClick={() => setVatarShopOpen(false)} aria-label="Close">×</button></div><div className="sheet-body"><p>Unlock additional story tools through Vatar checkout.</p>{storeError && <p className="form-error" role="alert">{storeError}</p>}<button type="button" className="btn btn--primary btn--wide" disabled={busySku !== null || privileges} onClick={() => void buyVatar()}>{privileges ? "Already unlocked" : busySku ? "Opening Vatar checkout…" : "Purchase through Vatar"}</button><p className="fineprint">Payment is handled by Vatar. Access is granted only after server-side verification.</p></div></section></div>}
       {!isVatarBuild && <IosHint />}
     </div>
   );
