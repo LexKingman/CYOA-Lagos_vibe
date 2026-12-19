@@ -18,6 +18,7 @@
     }
   ],
   "vars": {
+    "PLATFORM_EDITION": "vatar",
     "VATAR_MODE": "test",
     "VATAR_FULL_ACCESS_PRODUCT_ID": "full_privileges"
   },
