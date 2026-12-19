@@ -474,6 +474,9 @@ async function handleApi(request, env, url) {
     const vatarResponse = await handleVatarApi(request, env, url);
     if (vatarResponse) return vatarResponse;
   }
+  if (env.PLATFORM_EDITION === "vatar" && url.pathname.startsWith("/api/")) {
+    return json({ error: "This endpoint is not available in the Vatar edition." }, 404);
+  }
   if (url.pathname === "/api/catalog" && request.method === "GET") return json({ currency: CURRENCY, policyVersion: POLICY_VERSION, skus: publicCatalog() });
   if (url.pathname === "/api/webhook/bachs" && request.method === "POST") return bachsWebhook(request, env);
   if (url.pathname === "/api/session" && request.method === "POST") return createSession(request, env);
