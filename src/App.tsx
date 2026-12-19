@@ -64,6 +64,7 @@ export default function App() {
   const [muted, setMuted] = useState(audio.isMuted());
   const [soundUnlocked, setSoundUnlocked] = useState(audio.isUnlocked());
   const [vatarPlayer, setVatarPlayer] = useState<{ name: string; avatar: string | null } | null>(null);
+  const [vatarTheme, setVatarTheme] = useState<"dark" | "light">("dark");
   const [vatarShopOpen, setVatarShopOpen] = useState(false);
 
   const lastRevision = useRef(game.revision);
@@ -108,7 +109,7 @@ export default function App() {
   /* Theme: readers without privileges use the dark default; full privileges unlock theme selection. */
   useEffect(() => {
     const root = document.documentElement;
-    const effective = privileges ? prefs.theme : "dark";
+    const effective = isVatarBuild ? vatarTheme : privileges ? prefs.theme : "dark";
     if (effective === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", effective);
     root.dataset.motion = prefs.reduceMotion ? "reduced" : "full";
@@ -118,7 +119,7 @@ export default function App() {
       effective === "dark" || effective === "cia" ||
       (effective === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (meta) meta.setAttribute("content", dark ? "#14120f" : "#f4efe4");
-  }, [prefs, privileges]);
+  }, [prefs, privileges, vatarTheme]);
 
   useEffect(() => {
     document.documentElement.dataset.act = currentAct ?? "act-1";
@@ -134,6 +135,7 @@ export default function App() {
     void initVatar().then(async ({ player, theme }) => {
       if (!live || !window.Vatar) return;
       setVatarPlayer({ name: player.name, avatar: player.avatar });
+      setVatarTheme(theme);
       document.documentElement.setAttribute("data-theme", theme);
       const access = await vatarEntitlements();
       if (live) setEnt({ privileges: access.privileges, lifetimeCents: 0, restoreCodes: [] });
@@ -147,9 +149,10 @@ export default function App() {
         }
       };
       offPurchase = sdk.onPurchase((purchase) => { void claim(purchase).catch(() => setNotice("Your purchase is awaiting server verification. Please reopen the game shortly.")); });
-      offPause = sdk.onPause(() => audio.stopAll());
-      offResume = sdk.onResume(() => undefined);
-      offTheme = sdk.onTheme((next) => document.documentElement.setAttribute("data-theme", next));
+      let wasMuted = audio.isMuted();
+      offPause = sdk.onPause(() => { wasMuted = audio.isMuted(); audio.setMuted(true); });
+      offResume = sdk.onResume(() => audio.setMuted(wasMuted));
+      offTheme = sdk.onTheme((next) => { setVatarTheme(next); document.documentElement.setAttribute("data-theme", next); });
       const pending = await sdk.purchases();
       for (const purchase of pending) await claim(purchase).catch(() => undefined);
     }).catch(() => { if (live) setNotice("Open this game from the Vatar Games player to establish your player session."); });
