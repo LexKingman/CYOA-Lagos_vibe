@@ -12,6 +12,7 @@ export interface SaveRecord {
 /** The one save the reader gets. Replaced by a newer one, never multiplied. */
 const SAVE = "lantern.save";
 const PREFS = "lantern.prefs";
+const VATAR_THEME = "lantern.vatar-theme";
 
 function read<T>(key: string): T | null {
   try {
@@ -50,3 +51,14 @@ export interface Prefs {
 
 export const loadPrefs = (): Prefs => read<Prefs>(PREFS) ?? { theme: "dark", reduceMotion: false };
 export const savePrefs = (p: Prefs) => write(PREFS, p);
+
+export type ReaderTheme = Prefs["theme"];
+export const loadVatarTheme = (): ReaderTheme | null => read<ReaderTheme>(VATAR_THEME);
+export const saveVatarTheme = (theme: ReaderTheme | null) => {
+  try {
+    if (theme === null) localStorage.removeItem(VATAR_THEME);
+    else write(VATAR_THEME, theme);
+  } catch {
+    /* ignore */
+  }
+};
