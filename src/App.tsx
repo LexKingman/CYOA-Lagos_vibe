@@ -707,13 +707,13 @@ export default function App() {
           />
         ) : (
           <article
-            className={node.presentation ? "scene scene--" + node.presentation : "scene"}
+            className={`scene${node.presentation ? " scene--" + node.presentation : ""}${isVatarBuild ? " scene--vatar-reader" : ""}`}
             key={game.revision}
           >
-            <SceneHeading node={node} actTitle={actTitle(node.act)} />
+            <SceneHeading node={node} actTitle={actTitle(node.act)} vatarDesign={isVatarBuild} />
             {node.media?.image && <PageImage image={node.media.image} />}
             {node.media?.video && <PageVideo video={node.media.video} />}
-            <div className="prose">
+            <div className={isVatarBuild ? "prose prose--vatar" : "prose"}>
               <Paragraphs
                 text={node.text}
                 dropCap={Boolean(node.opening)}
@@ -735,7 +735,7 @@ export default function App() {
                 <p className="choice-prompt">
                   What do you do? <span className="quiet">Press 1–{Math.min(choices.length, 9)}</span>
                 </p>
-                <ChoiceList choices={choices} onChoose={choose} busy={false} />
+                <ChoiceList choices={choices} onChoose={choose} busy={false} vatarDesign={isVatarBuild} />
               </div>
             ) : null}
           </article>
