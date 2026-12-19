@@ -108,6 +108,21 @@ export async function handleVatarApi(request, env, url) {
     const total = await env.DB.prepare("SELECT COUNT(*) AS total FROM achievements").first();
     return json({ unlocked: rows.results || [], count: (rows.results || []).length, total: Number(total?.total || 0) });
   }
+  if (path === "/api/vatar/hint" && request.method === "POST") {
+    const auth = await authenticatedPlayer(request, env);
+    if (!auth) return json({ error: "A valid Vatar session is required." }, 401);
+    const access = await env.DB.prepare("SELECT 1 AS active FROM vatar_entitlements WHERE player_id=? AND entitlement='full_privileges' LIMIT 1")
+      .bind(auth.player.playerId).first();
+    if (!access) return json({ error: "Full privileges are required." }, 402);
+    const nodeId = typeof auth.body.nodeId === "string" ? auth.body.nodeId : "";
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(nodeId)) return json({ error: "Invalid page id." }, 400);
+    const storyResponse = await env.ASSETS.fetch(new Request(new URL("/story/Lagos_thriller.json", url.origin)));
+    if (!storyResponse.ok) return json({ error: "Story data is unavailable." }, 503);
+    const story = await storyResponse.json();
+    const node = story.nodes?.find((item) => item.id === nodeId);
+    if (!node?.hint) return json({ error: "No hint is available for this page." }, 404);
+    return json({ hint: node.hint });
+  }
   if (path === "/api/vatar/entitlements" && request.method === "POST") {
     const auth = await authenticatedPlayer(request, env);
     if (!auth) return json({ error: "A valid Vatar session is required." }, 401);
